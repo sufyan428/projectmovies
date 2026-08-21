@@ -252,7 +252,18 @@ const CINEMA_DATABASE: MovieEntry[] = [
 function generateSemanticCinemaResponse(messages: AIMessage[]): string {
   const lastMsg = messages[messages.length - 1]?.content.toLowerCase() || ''
 
+  const OFF_TOPIC = ['trump', 'biden', 'obama', 'putin', 'modi', 'politics', 'president', 'election', 'coding', 'math', 'finance', 'crypto', 'recipe', 'cooking', 'doctor', 'medical']
+  const CINEMA_TERMS = ['movie', 'film', 'cinema', 'director', 'actor', 'actress', 'series', 'show', 'watch', 'scene', 'trailer', 'cameo', 'soundtrack', 'score', 'script', 'recommend']
+
+  const isOffTopic = OFF_TOPIC.some(term => lastMsg.includes(term))
+  const hasCinemaContext = CINEMA_TERMS.some(term => lastMsg.includes(term))
+
+  if (isOffTopic && !hasCinemaContext) {
+    return "I am Cinephile AI, a dedicated cinematic concierge. I only discuss movies, filmmaking, directors, actors, and cinema history. What film, genre, or director would you like to explore today?"
+  }
+
   if (lastMsg.includes('inception') && (lastMsg.includes('ending') || lastMsg.includes('top') || lastMsg.includes('spinning'))) {
+
     return `Inception Ending Analysis: The Truth Behind the Spinning Top
 
 At the conclusion of Inception, Dom Cobb (Leonardo DiCaprio) spins his totem top and walks away to embrace his children without waiting to see if it wobbles or falls.
