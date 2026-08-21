@@ -50,10 +50,11 @@ export default function Header() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             
-            {/* Logo Component with Matching SVG */}
-            <Link href="/" className="group flex items-center">
-              <BrandLogo size="md" />
+            {/* Logo Icon Only (Space-optimized for clean navbar) */}
+            <Link href="/" className="group flex items-center p-1 rounded-2xl hover:bg-white/5 transition-colors" title="Cinephile Home">
+              <BrandLogo size="md" showText={false} />
             </Link>
+
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center gap-1.5">
