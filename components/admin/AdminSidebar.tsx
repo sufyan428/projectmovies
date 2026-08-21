@@ -29,17 +29,18 @@ const menuItems = [
     { name: 'Newsletter', href: '/admin/newsletter', icon: Mail },
 ];
 
+import BrandLogo from '../ui/BrandLogo';
+
 export default function AdminSidebar() {
     const router = useRouter();
     const pathname = router.pathname;
 
     return (
         <aside className="w-64 bg-gray-900 text-white min-h-screen flex flex-col border-r border-gray-800">
-            <div className="p-6 border-b border-gray-800">
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-600 bg-clip-text text-transparent">
-                    Cinephile Admin
-                </h1>
+            <div className="p-4 border-b border-gray-800">
+                <BrandLogo size="sm" />
             </div>
+
             <nav className="flex-1 overflow-y-auto py-4">
                 <ul className="space-y-1 px-3">
                     {menuItems.map((item) => {

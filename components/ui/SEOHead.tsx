@@ -9,10 +9,10 @@ interface SEOHeadProps {
 }
 
 export default function SEOHead({
-  title = 'Cinephile - The Cinematic Universe for Film Enthusiasts',
+  title = 'Cinephile - Cinema Universe & Recommendations',
   description = 'Explore top movies, underrated cinema gems, video edits, debates, auteur career journeys, and AI-powered recommendations.',
   image = 'https://image.tmdb.org/t/p/original/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg',
-  url = 'https://cinephile.portfolio'
+  url = 'https://highzone-tau.vercel.app'
 }: SEOHeadProps) {
   const fullTitle = title.includes('Cinephile') ? title : `${title} | Cinephile`
 
@@ -30,7 +30,8 @@ export default function SEOHead({
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
       <meta name="twitter:image" content={image} />
-      <link rel="icon" href="/favicon.ico" />
+      <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+      <link rel="apple-touch-icon" href="/logo.svg" />
     </Head>
   )
 }
