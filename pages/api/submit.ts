@@ -2,9 +2,10 @@ import type { NextApiRequest, NextApiResponse } from 'next'
 import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://hnayntkjqqywbnjxchwg.supabase.co'
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuYXludGtqcXF5d2JuanhjaHdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk0NzI5NzcsImV4cCI6MjA3NTA0ODk3N30.wMS82ZvkfUlS0dzjpSvzCwB03i68d_DaR2dpGYBDJc8'
 
 const supabaseServer = createClient(supabaseUrl, supabaseServiceKey)
+
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== 'POST') {

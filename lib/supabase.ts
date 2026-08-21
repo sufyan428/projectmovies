@@ -12,9 +12,10 @@ import {
 } from './seedData'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://hnayntkjqqywbnjxchwg.supabase.co'
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhuYXludGtqcXF5d2JuanhjaHdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTk0NzI5NzcsImV4cCI6MjA3NTA0ODk3N30.wMS82ZvkfUlS0dzjpSvzCwB03i68d_DaR2dpGYBDJc8'
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+
 
 // Database Entity Interfaces
 export interface User {
