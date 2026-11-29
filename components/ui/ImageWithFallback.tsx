@@ -1,31 +1,40 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import Image, { ImageProps } from 'next/image'
 
 interface ImageWithFallbackProps extends Omit<ImageProps, 'onError'> {
   fallbackSrc?: string
 }
 
-const DEFAULT_FALLBACK = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80'
+const DEFAULT_FALLBACK = 'https://image.tmdb.org/t/p/w1280/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg'
 
 export default function ImageWithFallback({
   src,
   fallbackSrc = DEFAULT_FALLBACK,
   alt,
   className = '',
+  unoptimized = true,
   ...rest
 }: ImageWithFallbackProps) {
-  const [imgSrc, setImgSrc] = useState(src)
+  const [imgSrc, setImgSrc] = useState(src || fallbackSrc)
   const [hasError, setHasError] = useState(false)
+
+  useEffect(() => {
+    setImgSrc(src || fallbackSrc)
+    setHasError(false)
+  }, [src, fallbackSrc])
 
   return (
     <Image
       {...rest}
-      src={hasError ? fallbackSrc : (imgSrc || fallbackSrc)}
-      alt={alt || 'Movie poster'}
+      unoptimized={unoptimized}
+      src={hasError ? fallbackSrc : imgSrc || fallbackSrc}
+      alt={alt || 'HighZone cinema still'}
       className={className}
       onError={() => {
-        setHasError(true)
-        setImgSrc(fallbackSrc)
+        if (!hasError) {
+          setHasError(true)
+          setImgSrc(fallbackSrc)
+        }
       }}
     />
   )

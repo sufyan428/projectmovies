@@ -1,133 +1,87 @@
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { supabase, TopMovie, getFallbackTopMovies } from '../lib/supabase'
 import ImageWithFallback from './ui/ImageWithFallback'
-import Link from 'next/link'
-import { FiArrowRight, FiTrendingUp, FiStar, FiAward, FiCalendar, FiUser } from 'react-icons/fi'
+import { FiArrowRight, FiStar } from 'react-icons/fi'
 
 export default function TopMoviesBanner() {
-  const [movies, setMovies] = useState<TopMovie[]>([])
-  const [loading, setLoading] = useState(true)
+  const [movies, setMovies] = useState<TopMovie[]>(getFallbackTopMovies().slice(0, 6))
 
   useEffect(() => {
-    fetchTopMovies()
+    const load = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('top_movies')
+          .select('*')
+          .eq('is_published', true)
+          .order('rating', { ascending: false })
+          .limit(6)
+        if (!error && data && data.length > 0) {
+          setMovies(data)
+        }
+      } catch {
+        // Fallback already populated
+      }
+    }
+    load()
   }, [])
 
-  const fetchTopMovies = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('top_movies')
-        .select('*')
-        .eq('is_published', true)
-        .order('created_at', { ascending: false })
-        .limit(6)
-
-      if (error || !data || data.length === 0) {
-        setMovies(getFallbackTopMovies())
-      } else {
-        setMovies(data)
-      }
-    } catch (error) {
-      setMovies(getFallbackTopMovies())
-    } finally {
-      setLoading(false)
-    }
-  }
-
   return (
-    <section className="py-16 px-4 relative z-10">
-      <div className="max-w-7xl mx-auto">
-        
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+    <section className="py-16 sm:py-20 border-b border-[#24242b]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-bold mb-3">
-              <FiTrendingUp className="w-3.5 h-3.5" />
-              <span>CURATED SELECTION</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-              Top Movies <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">This Week</span>
+            <span className="hz-eyebrow">01 / Weekly Curated List</span>
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#f5f2eb] mt-2">
+              The Essential Selection
             </h2>
           </div>
           <Link
             href="/top-movies"
-            className="inline-flex items-center gap-2 text-sm font-bold text-cyan-400 hover:text-cyan-300 group"
+            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.12em] text-[#d4a253] hover:text-[#e4b86b] transition-colors"
           >
-            <span>Explore All Top Movies</span>
-            <FiArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <span>View Full Archive</span>
+            <FiArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* Movies Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {movies.map((movie, index) => (
+        {/* True 2:3 Theatrical Poster Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5">
+          {movies.map((movie, idx) => (
             <Link
-              href={`/top-movies/${movie.id}`}
               key={movie.id}
-              className="group glass-card overflow-hidden flex flex-col justify-between"
+              href={`/top-movies/${movie.id}`}
+              className="group flex flex-col"
             >
-              <div>
-                {/* Poster */}
-                <div className="relative aspect-[16/10] sm:aspect-[16/10] overflow-hidden bg-gray-900">
-                  <ImageWithFallback
-                    src={movie.backdrop_url || movie.image_url}
-                    alt={movie.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-gray-950/20 to-transparent" />
-
-                  {/* Rank Badge */}
-                  <div className="absolute top-3 left-3 w-8 h-8 rounded-full bg-gradient-to-tr from-accent to-purple-600 flex items-center justify-center text-white text-xs font-bold shadow-lg">
-                    #{index + 1}
-                  </div>
-
-                  {/* Rating Badge */}
-                  <div className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/10 text-yellow-400 text-xs font-bold flex items-center gap-1">
-                    <FiStar className="w-3 h-3 fill-current" />
-                    <span>{movie.rating || (9.6 - index * 0.1).toFixed(1)}</span>
-                  </div>
-
-                  {/* Genre Tag */}
-                  {movie.genre && (
-                    <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded-md bg-gray-950/80 backdrop-blur-md text-cyan-400 text-[11px] font-semibold border border-cyan-500/30">
-                      {movie.genre}
-                    </div>
-                  )}
+              <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#111114] border border-[#24242b] group-hover:border-[#d4a253]/70 transition-colors">
+                <ImageWithFallback
+                  src={movie.image_url}
+                  alt={movie.title}
+                  fill
+                  className="object-cover object-top group-hover:scale-[1.04] transition-transform duration-500"
+                />
+                <div className="absolute top-2.5 left-2.5 px-1.5 py-0.5 bg-[#09090b]/85 border border-[#24242b] font-mono text-[10px] text-[#f5f2eb]">
+                  {String(idx + 1).padStart(2, '0')}
                 </div>
-
-                {/* Content */}
-                <div className="p-5">
-                  <h3 className="text-xl font-bold text-white mb-2 group-hover:text-cyan-400 transition-colors line-clamp-1">
-                    {movie.title}
-                  </h3>
-                  <p className="text-gray-400 text-xs sm:text-sm line-clamp-2 leading-relaxed mb-4">
-                    {movie.description}
-                  </p>
-
-                  {movie.why_top && (
-                    <div className="p-3 rounded-xl bg-gray-950/60 border border-gray-800 text-xs text-gray-300">
-                      <span className="text-cyan-400 font-bold">Why it's top: </span>
-                      <span className="line-clamp-2">{movie.why_top}</span>
-                    </div>
-                  )}
-                </div>
+                {movie.rating && (
+                  <div className="absolute top-2.5 right-2.5 px-1.5 py-0.5 bg-[#09090b]/85 border border-[#d4a253]/40 font-mono text-[10px] text-[#d4a253] inline-flex items-center gap-1">
+                    <FiStar className="w-2.5 h-2.5 fill-current" />
+                    <span>{Number(movie.rating).toFixed(1)}</span>
+                  </div>
+                )}
               </div>
 
-              {/* Card Footer */}
-              <div className="px-5 pb-5 pt-3 border-t border-gray-800/80 flex items-center justify-between text-xs text-gray-400">
-                <div className="flex items-center gap-1.5">
-                  <FiUser className="w-3.5 h-3.5 text-accent" />
-                  <span className="truncate max-w-[120px]">{movie.user_name}</span>
-                </div>
-                <div className="flex items-center gap-1 font-semibold text-cyan-400 group-hover:translate-x-1 transition-transform">
-                  <span>View Details</span>
-                  <FiArrowRight className="w-3.5 h-3.5" />
-                </div>
+              <div className="mt-3">
+                <h3 className="font-serif text-lg font-semibold text-[#f5f2eb] group-hover:text-[#d4a253] transition-colors leading-snug line-clamp-1">
+                  {movie.title}
+                </h3>
+                <p className="mt-1 font-mono text-[11px] text-[#a3a099] truncate">
+                  {movie.director || 'Cinema'} · {movie.release_year || '2024'}
+                </p>
               </div>
             </Link>
           ))}
         </div>
-
       </div>
     </section>
   )

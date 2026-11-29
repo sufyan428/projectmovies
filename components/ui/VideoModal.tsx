@@ -14,7 +14,7 @@ export default function VideoModal({
   onClose,
   videoUrl,
   title,
-  editorName
+  editorName,
 }: VideoModalProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -46,31 +46,40 @@ export default function VideoModal({
   const isIframe = embedSrc.includes('youtube.com') || embedSrc.includes('vimeo.com')
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10 animate-fade">
+    <div
+      data-testid="video-modal"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 animate-fade"
+    >
       <div
-        className="fixed inset-0 bg-black/90 backdrop-blur-md transition-opacity"
+        className="fixed inset-0 bg-black/90 backdrop-blur-sm"
         onClick={onClose}
       />
-      <div className="relative z-10 w-full max-w-4xl bg-gray-900/95 border border-cyan-500/30 rounded-2xl shadow-[0_0_50px_rgba(56,189,248,0.25)] overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-800 bg-gray-900/80">
-          <div>
-            <h3 className="text-lg font-bold text-white line-clamp-1">{title || 'Cinema Player'}</h3>
+      <div className="relative z-10 w-full max-w-5xl bg-[#111114] border border-[#2a2a33] rounded-sm shadow-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#24242b]">
+          <div className="min-w-0 pr-4">
+            <span className="hz-eyebrow block text-[10px]">Screening Room</span>
+            <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#f5f2eb] truncate">
+              {title || 'Cinema Player'}
+            </h3>
             {editorName && (
-              <p className="text-xs text-cyan-400">Edited by {editorName}</p>
+              <p className="text-xs font-mono text-[#a3a099] mt-0.5">Curated by {editorName}</p>
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 text-gray-400 hover:text-white rounded-full hover:bg-white/10 transition-colors"
+            data-testid="btn-close-video-modal"
+            aria-label="Close video player"
+            className="p-2 text-[#a3a099] hover:text-[#f5f2eb] border border-[#24242b] hover:border-[#d4a253] transition-colors"
           >
-            <FiX className="w-6 h-6" />
+            <FiX className="w-5 h-5" />
           </button>
         </div>
         <div className="relative aspect-video w-full bg-black">
           {isIframe ? (
             <iframe
               src={embedSrc}
-              title={title || 'Movie Video Player'}
+              title={title || 'HighZone Screening Room'}
               className="w-full h-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen

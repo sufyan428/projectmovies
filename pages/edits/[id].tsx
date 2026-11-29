@@ -1,54 +1,37 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
+import Link from 'next/link'
 import { supabase, Edit, getFallbackEdits } from '../../lib/supabase'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import SEOHead from '../../components/ui/SEOHead'
-import VideoModal from '../../components/ui/VideoModal'
-import Link from 'next/link'
-import { FiArrowLeft, FiPlay, FiUser } from 'react-icons/fi'
+import { FiArrowLeft } from 'react-icons/fi'
 
-export default function EditDetailPage({ editId }: { editId?: string }) {
+export default function EditDetailPage() {
   const router = useRouter()
-  const id = editId || (router.query.id as string)
+  const id = router.query.id as string
   const [edit, setEdit] = useState<Edit | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false)
 
   useEffect(() => {
     if (!id) return
-    fetchEdit(id)
+    const load = async () => {
+      try {
+        const { data, error } = await supabase.from('edits').select('*').eq('id', id).single()
+        if (!error && data) setEdit(data)
+        else setEdit(getFallbackEdits().find((e) => e.id === id) || getFallbackEdits()[0])
+      } catch {
+        setEdit(getFallbackEdits().find((e) => e.id === id) || getFallbackEdits()[0])
+      }
+    }
+    load()
   }, [id])
 
-  const fetchEdit = async (eId: string) => {
-    try {
-      setLoading(true)
-      const { data, error } = await supabase
-        .from('edits')
-        .select('*')
-        .eq('id', eId)
-        .single()
-
-      if (error || !data) {
-        const fallback = getFallbackEdits().find(e => e.id === eId) || getFallbackEdits()[0]
-        setEdit(fallback)
-      } else {
-        setEdit(data)
-      }
-    } catch (err) {
-      const fallback = getFallbackEdits().find(e => e.id === eId) || getFallbackEdits()[0]
-      setEdit(fallback)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  if (loading || !edit) {
+  if (!edit) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white">
+      <div className="min-h-screen bg-[#09090b] text-[#f5f2eb]">
         <Header />
-        <div className="max-w-4xl mx-auto px-4 py-20 animate-pulse text-center">
-          <div className="h-64 bg-gray-900 rounded-3xl" />
+        <div className="max-w-4xl mx-auto px-4 py-20">
+          <div className="aspect-video bg-[#111114] border border-[#24242b] animate-pulse" />
         </div>
         <Footer />
       </div>
@@ -56,56 +39,39 @@ export default function EditDetailPage({ editId }: { editId?: string }) {
   }
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
-      <SEOHead
-        title={`${edit.title} - Video Edit`}
-        description={edit.description || 'Watch cinematic tribute on Cinephile.'}
-      />
+    <div className="min-h-screen bg-[#09090b] text-[#f5f2eb]">
+      <SEOHead title={`${edit.title} | HighZone Edits`} description={edit.description || edit.title} />
       <Header />
-
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <Link
           href="/edits"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-pink-400 mb-8 group"
+          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[#d4a253] hover:text-[#e4b86b] mb-8"
         >
-          <FiArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span>Back to All Edits</span>
+          <FiArrowLeft className="w-4 h-4" />
+          <span>Back to Montages</span>
         </Link>
 
-        <div className="glass-card p-6 sm:p-8 rounded-3xl space-y-6">
-          <div className="relative aspect-video rounded-2xl overflow-hidden bg-black border border-gray-800">
-            <iframe
-              src={edit.video_url.includes('embed') ? edit.video_url : `https://www.youtube.com/embed/${edit.youtube_id || 'KPLWWIOCOOQ'}`}
-              title={edit.title}
-              className="w-full h-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          </div>
-
-          <div>
-            <h1 className="text-2xl sm:text-4xl font-extrabold text-white mb-2">{edit.title}</h1>
-            {edit.movie_name && (
-              <p className="text-sm font-semibold text-cyan-400 mb-4">{edit.movie_name}</p>
-            )}
-            <p className="text-gray-300 text-base leading-relaxed mb-6">{edit.description}</p>
-
-            <div className="flex items-center justify-between text-xs text-gray-400 pt-4 border-t border-gray-800">
-              <div className="flex items-center gap-2">
-                <FiUser className="w-4 h-4 text-accent" />
-                <span>Edited by {edit.editor_name}</span>
-              </div>
-              <span>Published {new Date(edit.created_at).toLocaleDateString()}</span>
-            </div>
-          </div>
+        <div className="aspect-video w-full bg-black border border-[#24242b] overflow-hidden mb-8">
+          <iframe
+            src={edit.video_url}
+            title={edit.title}
+            className="w-full h-full border-0"
+            allowFullScreen
+          />
         </div>
-      </main>
 
+        <span className="hz-eyebrow">{edit.movie_name || 'Montage'}</span>
+        <h1 className="font-serif text-3xl sm:text-5xl font-bold text-[#f5f2eb] mt-2">
+          {edit.title}
+        </h1>
+        {edit.description && (
+          <p className="mt-4 text-sm sm:text-base text-[#a3a099] leading-relaxed max-w-3xl">
+            {edit.description}
+          </p>
+        )}
+        <p className="mt-4 font-mono text-xs text-[#6e6b65]">Edited by {edit.editor_name}</p>
+      </main>
       <Footer />
     </div>
   )
-}
-
-EditDetailPage.getInitialProps = ({ query }: { query: { id: string } }) => {
-  return { editId: query.id }
 }

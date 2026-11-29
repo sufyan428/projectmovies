@@ -1,99 +1,105 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/router'
+import Link from 'next/link'
 import { supabase, Blog, getFallbackBlogs } from '../../lib/supabase'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import SEOHead from '../../components/ui/SEOHead'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
-import Link from 'next/link'
-import { FiArrowLeft, FiClock, FiUser, FiCalendar } from 'react-icons/fi'
+import { FiArrowLeft } from 'react-icons/fi'
 
-export default function BlogDetailPage({ blogId }: { blogId?: string }) {
+export default function BlogDetailPage() {
   const router = useRouter()
-  const id = blogId || (router.query.id as string)
+  const id = router.query.id as string
   const [blog, setBlog] = useState<Blog | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     if (!id) return
-    fetchBlog(id)
-  }, [id])
-
-  const fetchBlog = async (bId: string) => {
-    try {
-      setLoading(true)
-      const { data, error } = await supabase
-        .from('blogs')
-        .select('*')
-        .eq('id', bId)
-        .single()
-
-      if (error || !data) {
-        const fallback = getFallbackBlogs().find(b => b.id === bId) || getFallbackBlogs()[0]
-        setBlog(fallback)
-      } else {
-        setBlog(data)
+    const load = async () => {
+      try {
+        setLoading(true)
+        const { data, error } = await supabase
+          .from('blogs')
+          .select('*')
+          .eq('id', id)
+          .single()
+        if (error || !data) {
+          setBlog(getFallbackBlogs().find((b) => b.id === id) || getFallbackBlogs()[0])
+        } else {
+          setBlog(data)
+        }
+      } catch {
+        setBlog(getFallbackBlogs().find((b) => b.id === id) || getFallbackBlogs()[0])
+      } finally {
+        setLoading(false)
       }
-    } catch (err) {
-      const fallback = getFallbackBlogs().find(b => b.id === bId) || getFallbackBlogs()[0]
-      setBlog(fallback)
-    } finally {
-      setLoading(false)
     }
-  }
+    load()
+  }, [id])
 
   if (loading || !blog) {
     return (
-      <div className="min-h-screen bg-gray-950 text-white">
+      <div className="min-h-screen bg-[#09090b] text-[#f5f2eb]">
         <Header />
-        <div className="max-w-4xl mx-auto px-4 py-20 text-center animate-pulse">
-          <div className="h-64 bg-gray-900 rounded-3xl" />
+        <div className="max-w-3xl mx-auto px-4 py-20">
+          <div className="h-72 bg-[#111114] border border-[#24242b] animate-pulse" />
         </div>
         <Footer />
       </div>
     )
   }
 
+  const paragraphs = (blog.content || '')
+    .split(/\n\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
+    <div className="min-h-screen bg-[#09090b] text-[#f5f2eb]">
       <SEOHead
-        title={`${blog.title} - Cinephile Journal`}
-        description={blog.description || 'Read on Cinephile Journal.'}
+        title={`${blog.title} | HighZone Journal`}
+        description={blog.description || blog.title}
         image={blog.image_url}
       />
       <Header />
 
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         <Link
           href="/blog"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-400 hover:text-cyan-300 mb-8 group"
+          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[#d4a253] hover:text-[#e4b86b] mb-8"
         >
-          <FiArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-          <span>Back to All Essays</span>
+          <FiArrowLeft className="w-4 h-4" />
+          <span>Back to Journal</span>
         </Link>
 
-        <article className="space-y-8">
-          <div className="space-y-4">
-            <span className="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-400 text-xs font-bold uppercase">
-              {blog.read_time || '6 min read'}
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-black text-white leading-tight">
-              {blog.title}
-            </h1>
-            
-            <div className="flex items-center gap-4 text-xs text-gray-400 pt-2 border-t border-gray-800">
-              <span className="flex items-center gap-1.5">
-                <FiUser className="w-3.5 h-3.5 text-accent" />
-                {blog.author_name || 'Sufyan Film Scholar'}
-              </span>
-              <span className="flex items-center gap-1.5">
-                <FiCalendar className="w-3.5 h-3.5 text-cyan-400" />
-                {blog.published_date || '2024-02-14'}
-              </span>
-            </div>
+        <article>
+          <div className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.12em] text-[#d4a253]">
+            <span>{blog.read_time || '5 min read'}</span>
+            {blog.published_date && (
+              <>
+                <span className="text-[#6e6b65]">·</span>
+                <span className="text-[#a3a099]">{blog.published_date}</span>
+              </>
+            )}
+            <span className="text-[#6e6b65]">·</span>
+            <span className="text-[#a3a099]">{blog.author_name || 'HighZone Editorial'}</span>
           </div>
 
-          <div className="relative aspect-[16/9] rounded-3xl overflow-hidden shadow-2xl">
+          <h1
+            data-testid="blog-detail-title"
+            className="font-serif text-4xl sm:text-5xl font-bold text-[#f5f2eb] mt-3 leading-tight"
+          >
+            {blog.title}
+          </h1>
+
+          {blog.description && (
+            <p className="mt-4 font-serif italic text-xl text-[#a3a099] leading-relaxed">
+              {blog.description}
+            </p>
+          )}
+
+          <div className="relative aspect-video w-full my-10 overflow-hidden bg-black border border-[#24242b]">
             <ImageWithFallback
               src={blog.image_url}
               alt={blog.title}
@@ -102,9 +108,9 @@ export default function BlogDetailPage({ blogId }: { blogId?: string }) {
             />
           </div>
 
-          <div className="glass-card p-6 sm:p-10 rounded-3xl prose prose-invert max-w-none text-gray-300 leading-relaxed space-y-6 text-base sm:text-lg">
-            {blog.content.split('\n\n').map((para, i) => (
-              <p key={i}>{para}</p>
+          <div className="space-y-6 text-base sm:text-lg text-[#d8d5ce] leading-[1.85]">
+            {paragraphs.map((p, idx) => (
+              <p key={idx}>{p}</p>
             ))}
           </div>
         </article>
@@ -113,8 +119,4 @@ export default function BlogDetailPage({ blogId }: { blogId?: string }) {
       <Footer />
     </div>
   )
-}
-
-BlogDetailPage.getInitialProps = ({ query }: { query: { id: string } }) => {
-  return { blogId: query.id }
 }

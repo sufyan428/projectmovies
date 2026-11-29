@@ -1,74 +1,66 @@
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { supabase, Journey, getFallbackJourneys } from '../../lib/supabase'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import SEOHead from '../../components/ui/SEOHead'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
-import Link from 'next/link'
-import { FiUser, FiFilm, FiArrowRight, FiAward } from 'react-icons/fi'
+import { FiArrowRight } from 'react-icons/fi'
 
 export default function JourneysPage() {
-  const [journeys, setJourneys] = useState<Journey[]>([])
+  const [journeys, setJourneys] = useState<Journey[]>(getFallbackJourneys())
   const [activeTab, setActiveTab] = useState<'all' | 'director' | 'actor' | 'actress'>('all')
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    const fetchJourneys = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('journeys')
+          .select('*')
+          .order('order_index')
+        if (!error && data && data.length > 0) {
+          setJourneys(data)
+        }
+      } catch {
+        // Fallback already set
+      }
+    }
     fetchJourneys()
   }, [])
 
-  const fetchJourneys = async () => {
-    try {
-      setLoading(true)
-      const { data, error } = await supabase
-        .from('journeys')
-        .select('*')
-        .order('order_index')
-
-      if (error || !data || data.length === 0) {
-        setJourneys(getFallbackJourneys())
-      } else {
-        setJourneys(data)
-      }
-    } catch (err) {
-      setJourneys(getFallbackJourneys())
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const filtered = journeys.filter(j => activeTab === 'all' || j.category === activeTab)
+  const filtered = journeys.filter((j) => activeTab === 'all' || j.category === activeTab)
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
+    <div className="min-h-screen bg-[#09090b] text-[#f5f2eb]">
       <SEOHead
-        title="Cinematic Career Journeys - Cinephile"
-        description="Explore interactive career retrospectives and pivotal film milestones of legendary directors, actors, and actresses."
+        title="Auteur Journeys | HighZone Cinema Archive"
+        description="Chronological career retrospectives of influential directors, actors, and actresses."
       />
       <Header />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-10 text-center max-w-3xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-bold mb-4">
-            <FiAward className="w-4 h-4" />
-            <span>AUTEUR RETROSPECTIVES</span>
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="border-b border-[#24242b] pb-10 mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="max-w-2xl">
+            <span className="hz-eyebrow">Retrospectives</span>
+            <h1 className="font-serif text-4xl sm:text-6xl font-bold text-[#f5f2eb] mt-2">
+              Auteur Journeys
+            </h1>
+            <p className="mt-3 text-sm sm:text-base text-[#a3a099] leading-relaxed">
+              Follow breakthrough debuts, turning points, and defining milestones across landmark cinema careers.
+            </p>
           </div>
-          <h1 className="text-4xl sm:text-6xl font-black text-white tracking-tight mb-4">
-            Cinematic <span className="bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">Journeys</span>
-          </h1>
-          <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
-            Follow the career evolution, pivotal Oscar milestones, and directorial philosophies of iconic film icons.
-          </p>
 
-          {/* Category Pills */}
-          <div className="flex justify-center gap-2 mt-8">
+          <div className="flex flex-wrap gap-2">
             {(['all', 'director', 'actor', 'actress'] as const).map((tab) => (
               <button
                 key={tab}
+                type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`px-5 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all ${
+                data-testid={`journey-filter-${tab}`}
+                className={`px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] border transition-colors ${
                   activeTab === tab
-                    ? 'bg-cyan-500 text-gray-950 shadow-[0_0_15px_rgba(56,189,248,0.5)]'
-                    : 'bg-gray-900 text-gray-400 hover:text-white border border-gray-800'
+                    ? 'bg-[#d4a253] text-[#09090b] border-[#d4a253] font-semibold'
+                    : 'bg-[#111114] text-[#a3a099] border-[#24242b] hover:border-[#363640] hover:text-[#f5f2eb]'
                 }`}
               >
                 {tab}
@@ -77,36 +69,46 @@ export default function JourneysPage() {
           </div>
         </div>
 
-        {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-8">
-          {filtered.map((j) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+          {filtered.map((j, idx) => (
             <Link
               key={j.id}
               href={`/journeys/${j.id}`}
-              className="group glass-card p-6 sm:p-8 rounded-3xl flex flex-col sm:flex-row gap-6 items-center justify-between"
+              data-testid={`journey-card-${idx}`}
+              className="group hz-card overflow-hidden flex flex-col"
             >
-              <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-2xl overflow-hidden flex-shrink-0 shadow-lg border border-gray-800">
+              <div className="relative aspect-[4/5] w-full overflow-hidden bg-[#111114]">
                 <ImageWithFallback
                   src={j.image_url}
                   alt={j.person_name}
                   fill
-                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="object-cover object-top group-hover:scale-[1.03] transition-transform duration-500"
                 />
-              </div>
-
-              <div className="flex-1 text-center sm:text-left">
-                <span className="px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-400 text-[11px] font-bold uppercase tracking-wide">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-transparent to-transparent" />
+                <span className="absolute top-3 left-3 px-2.5 py-0.5 bg-[#09090b]/85 border border-[#d4a253]/40 font-mono text-[10px] uppercase tracking-[0.14em] text-[#d4a253]">
                   {j.category}
                 </span>
-                <h2 className="text-2xl font-bold text-white mt-2 mb-2 group-hover:text-cyan-400 transition-colors">
-                  {j.person_name}
-                </h2>
-                <p className="text-gray-400 text-xs sm:text-sm line-clamp-2 leading-relaxed mb-4">
-                  {j.description}
-                </p>
-                <div className="inline-flex items-center gap-1.5 font-bold text-xs text-accent group-hover:translate-x-1 transition-transform">
-                  <span>Explore Timeline</span>
-                  <FiArrowRight className="w-4 h-4" />
+              </div>
+
+              <div className="p-6 flex-1 flex flex-col justify-between">
+                <div>
+                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f2eb] group-hover:text-[#d4a253] transition-colors">
+                    {j.person_name}
+                  </h2>
+                  <p className="font-mono text-[11px] text-[#a3a099] mt-1">{j.title}</p>
+                  <p className="mt-3 text-xs sm:text-sm text-[#a3a099] leading-relaxed line-clamp-2">
+                    {j.description}
+                  </p>
+                </div>
+
+                <div className="mt-5 pt-3 border-t border-[#24242b] flex items-center justify-between font-mono text-[11px]">
+                  <span className="text-[#6e6b65]">
+                    {Array.isArray(j.timeline_data) ? j.timeline_data.length : 0} milestones
+                  </span>
+                  <span className="text-[#d4a253] inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                    <span>Explore Timeline</span>
+                    <FiArrowRight className="w-3.5 h-3.5" />
+                  </span>
                 </div>
               </div>
             </Link>

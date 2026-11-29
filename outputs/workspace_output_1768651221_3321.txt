@@ -1,5 +1,0 @@
-npm error code ETARGET
-npm error notarget No matching version found for next@10.8.2.
-npm error notarget In most cases you or one of your dependencies are requesting
-npm error notarget a package version that doesn't exist.
-npm error A complete log of this run can be found in: /root/.npm/_logs/2026-01-17T12_00_22_087Z-debug-0.log

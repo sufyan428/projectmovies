@@ -1,129 +1,107 @@
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { supabase, Edit, getFallbackEdits } from '../lib/supabase'
 import ImageWithFallback from './ui/ImageWithFallback'
 import VideoModal from './ui/VideoModal'
-import Link from 'next/link'
-import { FiPlay, FiClock, FiUser, FiFilm, FiArrowRight } from 'react-icons/fi'
+import { FiPlay, FiArrowRight, FiClock } from 'react-icons/fi'
 
 export default function VideoEditsBanner() {
-  const [edits, setEdits] = useState<Edit[]>([])
-  const [loading, setLoading] = useState(true)
+  const [edits, setEdits] = useState<Edit[]>(getFallbackEdits().slice(0, 3))
   const [activeVideo, setActiveVideo] = useState<Edit | null>(null)
 
   useEffect(() => {
-    fetchEdits()
+    const load = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('edits')
+          .select('*')
+          .eq('is_published', true)
+          .order('created_at', { ascending: false })
+          .limit(3)
+        if (!error && data && data.length > 0) {
+          setEdits(data)
+        }
+      } catch {
+        // Fallback already populated
+      }
+    }
+    load()
   }, [])
 
-  const fetchEdits = async () => {
-    try {
-      const { data, error } = await supabase
-        .from('edits')
-        .select('*')
-        .eq('is_published', true)
-        .order('created_at', { ascending: false })
-        .limit(6)
-
-      if (error || !data || data.length === 0) {
-        setEdits(getFallbackEdits())
-      } else {
-        setEdits(data)
-      }
-    } catch (err) {
-      setEdits(getFallbackEdits())
-    } finally {
-      setLoading(false)
-    }
-  }
-
   return (
-    <section className="py-16 px-4 relative z-10">
-      <div className="max-w-7xl mx-auto">
-        
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
+    <section className="py-16 sm:py-20 border-b border-[#24242b]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/30 text-accent text-xs font-bold mb-3">
-              <FiFilm className="w-3.5 h-3.5" />
-              <span>FAN ART & RETROSPECTIVES</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-              Trending <span className="bg-gradient-to-r from-accent to-pink-500 bg-clip-text text-transparent">Video Edits</span>
+            <span className="hz-eyebrow">03 / Screening Room</span>
+            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#f5f2eb] mt-2">
+              Curated Montages &amp; Edits
             </h2>
           </div>
           <Link
             href="/edits"
-            className="inline-flex items-center gap-2 text-sm font-bold text-accent hover:text-pink-400 group"
+            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.12em] text-[#d4a253] hover:text-[#e4b86b] transition-colors"
           >
-            <span>Browse All Edits</span>
-            <FiArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <span>All Video Edits</span>
+            <FiArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* Video Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {edits.map((edit) => (
-            <div
+            <button
               key={edit.id}
+              type="button"
               onClick={() => setActiveVideo(edit)}
-              className="group glass-card overflow-hidden cursor-pointer flex flex-col justify-between"
+              className="group text-left hz-card overflow-hidden flex flex-col"
             >
-              <div>
-                {/* Thumbnail Screen */}
-                <div className="relative aspect-video overflow-hidden bg-black">
-                  <ImageWithFallback
-                    src={edit.thumbnail_url || 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=800&q=80'}
-                    alt={edit.title}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500 opacity-85 group-hover:opacity-100"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-gray-950 via-transparent to-black/40" />
-
-                  {/* Play Button */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-14 h-14 rounded-full bg-accent/90 group-hover:bg-accent text-white flex items-center justify-center shadow-[0_0_25px_rgba(233,69,96,0.6)] group-hover:scale-110 active:scale-95 transition-all">
-                      <FiPlay className="w-6 h-6 ml-1 fill-current" />
-                    </div>
-                  </div>
-
-                  {/* Duration Badge */}
-                  <div className="absolute bottom-3 right-3 px-2.5 py-1 rounded-md bg-black/80 backdrop-blur-md text-white text-[11px] font-bold flex items-center gap-1">
-                    <FiClock className="w-3 h-3 text-cyan-400" />
-                    <span>{edit.duration || '3:45'}</span>
-                  </div>
+              <div className="relative aspect-video w-full overflow-hidden bg-black">
+                <ImageWithFallback
+                  src={edit.thumbnail_url || 'https://image.tmdb.org/t/p/w1280/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg'}
+                  alt={edit.title}
+                  fill
+                  className="object-cover group-hover:scale-[1.04] transition-transform duration-500 opacity-90 group-hover:opacity-100"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#09090b]/80 via-transparent to-transparent" />
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="w-12 h-12 rounded-full border border-[#d4a253] bg-[#09090b]/75 group-hover:bg-[#d4a253] text-[#d4a253] group-hover:text-[#09090b] flex items-center justify-center transition-colors">
+                    <FiPlay className="w-5 h-5 ml-0.5 fill-current" />
+                  </span>
                 </div>
+                {edit.duration && (
+                  <span className="absolute bottom-3 right-3 px-2 py-0.5 bg-[#09090b]/85 border border-[#24242b] font-mono text-[10px] text-[#f5f2eb] inline-flex items-center gap-1">
+                    <FiClock className="w-3 h-3 text-[#d4a253]" />
+                    {edit.duration}
+                  </span>
+                )}
+              </div>
 
-                {/* Content */}
-                <div className="p-5">
-                  <h3 className="text-lg font-bold text-white mb-1.5 group-hover:text-accent transition-colors line-clamp-1">
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  {edit.movie_name && (
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#d4a253]">
+                      {edit.movie_name}
+                    </span>
+                  )}
+                  <h3 className="font-serif text-xl font-semibold text-[#f5f2eb] group-hover:text-[#d4a253] transition-colors mt-1 line-clamp-1">
                     {edit.title}
                   </h3>
-                  {edit.movie_name && (
-                    <p className="text-xs font-semibold text-cyan-400 mb-2">{edit.movie_name}</p>
+                  {edit.description && (
+                    <p className="mt-2 text-xs text-[#a3a099] leading-relaxed line-clamp-2">
+                      {edit.description}
+                    </p>
                   )}
-                  <p className="text-gray-400 text-xs sm:text-sm line-clamp-2 leading-relaxed">
-                    {edit.description}
-                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-[#24242b] flex items-center justify-between font-mono text-[11px] text-[#6e6b65]">
+                  <span>{edit.editor_name}</span>
+                  <span className="text-[#f5f2eb] group-hover:text-[#d4a253]">Play Reel</span>
                 </div>
               </div>
-
-              {/* Card Footer */}
-              <div className="px-5 pb-5 pt-3 border-t border-gray-800/80 flex items-center justify-between text-xs text-gray-400">
-                <div className="flex items-center gap-1.5">
-                  <FiUser className="w-3.5 h-3.5 text-cyan-400" />
-                  <span className="truncate max-w-[140px]">{edit.editor_name}</span>
-                </div>
-                <span className="text-accent font-semibold flex items-center gap-1">
-                  <span>Play</span>
-                  <FiPlay className="w-3 h-3 fill-current" />
-                </span>
-              </div>
-            </div>
+            </button>
           ))}
         </div>
-
       </div>
 
-      {/* Video Playback Modal */}
       {activeVideo && (
         <VideoModal
           isOpen={!!activeVideo}

@@ -1,242 +1,166 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import {
-  FiMenu,
-  FiX,
-  FiLogOut,
-  FiHome,
-  FiFilm,
-  FiStar,
-  FiMessageSquare,
-  FiUser,
-  FiTrendingUp,
-  FiPlusCircle,
-  FiChevronDown
-} from 'react-icons/fi'
-
+import { FiMenu, FiX, FiLogOut, FiChevronDown, FiPlus } from 'react-icons/fi'
 import { useAuth } from '../contexts/AuthContext'
 import BrandLogo from './ui/BrandLogo'
 
+const NAV_ITEMS = [
+  { href: '/top-movies', label: 'Top Films' },
+  { href: '/underrated-movies', label: 'Hidden Gems' },
+  { href: '/edits', label: 'Edits' },
+  { href: '/debates', label: 'Debates' },
+  { href: '/reviews', label: 'Reviews' },
+  { href: '/journeys', label: 'Journeys' },
+  { href: '/blog', label: 'Journal' },
+]
+
 export default function Header() {
-  const [isSideNavOpen, setIsSideNavOpen] = useState(false)
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
   const { user, logout } = useAuth()
   const router = useRouter()
 
-  const navItems = [
-    { href: '/', label: 'Home', icon: FiHome },
-    { href: '/top-movies', label: 'Top Movies', icon: FiTrendingUp },
-    { href: '/underrated-movies', label: 'Underrated', icon: FiStar },
-    { href: '/edits', label: 'Edits', icon: FiFilm },
-    { href: '/debates', label: 'Debates', icon: FiMessageSquare },
-    { href: '/reviews', label: 'Reviews', icon: FiStar },
-    { href: '/journeys', label: 'Journeys', icon: FiUser },
-    { href: '/blog', label: 'Blog', icon: FiFilm },
-  ]
-
-  const isActive = (path: string) => {
-    if (path === '/' && router.pathname === '/') return true
-    if (path !== '/' && router.pathname.startsWith(path)) return true
-    return false
-  }
+  const isActive = (path: string) => router.pathname === path || router.pathname.startsWith(`${path}/`)
 
   return (
-    <>
-      <header className="sticky top-0 z-40 bg-gray-950/80 backdrop-blur-xl border-b border-white/10 shadow-[0_10px_30px_rgba(0,0,0,0.5)]">
-        {/* Top subtle glow bar */}
-        <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-cyan-400 to-accent" />
+    <header className="sticky top-0 z-40 bg-[#09090b]/95 backdrop-blur-md border-b border-[#24242b]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="h-16 flex items-center justify-between gap-4">
+          <Link href="/" className="shrink-0" aria-label="HighZone Home">
+            <BrandLogo size="md" showText={true} />
+          </Link>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            
-            {/* Logo Icon Only (Space-optimized for clean navbar) */}
-            <Link href="/" className="group flex items-center p-1 rounded-2xl hover:bg-white/5 transition-colors" title="Cinephile Home">
-              <BrandLogo size="md" showText={false} />
+          {/* Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-6" aria-label="Primary navigation">
+            {NAV_ITEMS.map((item) => {
+              const active = isActive(item.href)
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative py-5 text-[12px] font-medium tracking-[0.1em] uppercase transition-colors ${
+                    active ? 'text-[#d4a253]' : 'text-[#a3a099] hover:text-[#f5f2eb]'
+                  }`}
+                >
+                  {item.label}
+                  {active && (
+                    <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#d4a253]" />
+                  )}
+                </Link>
+              )
+            })}
+          </nav>
+
+          {/* Right Actions */}
+          <div className="hidden sm:flex items-center gap-3">
+            <Link
+              href="/submit"
+              data-testid="nav-submit"
+              className="px-3.5 py-2 border border-[#d4a253]/60 text-[#d4a253] hover:bg-[#d4a253] hover:text-[#09090b] text-[11px] font-mono font-semibold uppercase tracking-[0.12em] transition-colors inline-flex items-center gap-1.5"
+            >
+              <FiPlus className="w-3.5 h-3.5" />
+              <span>Submit</span>
             </Link>
 
-
-            {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center gap-1.5">
-              {navItems.map((item) => {
-                const active = isActive(item.href)
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={`relative px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide transition-all duration-200 flex items-center gap-1.5 ${
-                      active
-                        ? 'text-white bg-white/10 shadow-[0_0_15px_rgba(56,189,248,0.2)] border border-white/15'
-                        : 'text-gray-300 hover:text-white hover:bg-white/5'
-                    }`}
-                  >
-                    <item.icon className={`w-3.5 h-3.5 ${active ? 'text-cyan-400' : 'text-gray-400'}`} />
-                    <span>{item.label}</span>
-                    {active && (
-                      <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 bg-cyan-400 rounded-full shadow-[0_0_8px_rgba(56,189,248,0.8)]" />
-                    )}
-                  </Link>
-                )
-              })}
-            </nav>
-
-            {/* Right Action Cluster */}
-            <div className="hidden sm:flex items-center gap-3">
-              {/* Submit CTA */}
-              <Link
-                href="/submit"
-                className="px-4 py-2 rounded-full bg-gradient-to-r from-accent to-pink-600 hover:from-accent-hover text-white text-xs font-bold tracking-wider flex items-center gap-1.5 shadow-[0_0_20px_rgba(233,69,96,0.4)] hover:shadow-[0_0_25px_rgba(233,69,96,0.6)] transition-all transform hover:scale-105 active:scale-95"
-              >
-                <FiPlusCircle className="w-3.5 h-3.5" />
-                <span>SUBMIT FILM</span>
-              </Link>
-
-              {/* User Dropdown / Auth */}
-              {user ? (
-                <div className="relative">
-                  <button
-                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-medium transition-all"
-                  >
-                    <div className="w-6 h-6 rounded-full bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xs">
-                      {user.email?.[0].toUpperCase()}
-                    </div>
-                    <span className="max-w-[100px] truncate">{user.email?.split('@')[0]}</span>
-                    <FiChevronDown className="w-3.5 h-3.5 text-gray-400" />
-                  </button>
-
-                  {isDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-48 bg-gray-900 border border-white/10 rounded-2xl shadow-2xl py-2 z-50 animate-fade">
-                      <div className="px-4 py-2 border-b border-white/5">
-                        <p className="text-[10px] uppercase tracking-wider text-gray-400">Signed in as</p>
-                        <p className="text-xs font-bold text-white truncate">{user.email}</p>
-                      </div>
-                      <Link
-                        href="/admin"
-                        onClick={() => setIsDropdownOpen(false)}
-                        className="block px-4 py-2 text-xs text-gray-300 hover:text-white hover:bg-white/5"
-                      >
-                        Admin Portal
-                      </Link>
-                      <button
-                        onClick={() => {
-                          logout()
-                          setIsDropdownOpen(false)
-                        }}
-                        className="w-full text-left px-4 py-2 text-xs text-accent hover:bg-white/5 flex items-center gap-2"
-                      >
-                        <FiLogOut className="w-3.5 h-3.5" />
-                        <span>Sign Out</span>
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ) : (
-                <Link
-                  href="/auth"
-                  className="px-4 py-2 rounded-full border border-white/20 hover:border-cyan-400/50 bg-white/5 hover:bg-white/10 text-white text-xs font-semibold tracking-wider transition-all"
+            {user ? (
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setUserMenuOpen((v) => !v)}
+                  className="inline-flex items-center gap-2 px-3 py-2 border border-[#24242b] hover:border-[#363640] bg-[#111114] text-xs text-[#f5f2eb]"
                 >
-                  SIGN IN
-                </Link>
-              )}
-            </div>
-
-            {/* Mobile Hamburger Button */}
-            <div className="flex items-center gap-2 sm:hidden">
+                  <span className="w-5 h-5 bg-[#d4a253]/20 text-[#d4a253] font-mono font-bold text-[11px] flex items-center justify-center">
+                    {user.email?.[0]?.toUpperCase() || 'U'}
+                  </span>
+                  <span className="max-w-[96px] truncate">{user.email?.split('@')[0]}</span>
+                  <FiChevronDown className="w-3.5 h-3.5 text-[#a3a099]" />
+                </button>
+                {userMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-48 bg-[#111114] border border-[#24242b] shadow-2xl py-1.5 z-50">
+                    <div className="px-3.5 py-2 border-b border-[#24242b]">
+                      <p className="text-[10px] font-mono uppercase tracking-wider text-[#6e6b65]">Account</p>
+                      <p className="text-xs font-medium text-[#f5f2eb] truncate">{user.email}</p>
+                    </div>
+                    <Link
+                      href="/admin"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block px-3.5 py-2 text-xs text-[#a3a099] hover:text-[#f5f2eb] hover:bg-[#17171c]"
+                    >
+                      Admin Portal
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        logout()
+                        setUserMenuOpen(false)
+                      }}
+                      className="w-full text-left px-3.5 py-2 text-xs text-[#c43a47] hover:bg-[#17171c] inline-flex items-center gap-2"
+                    >
+                      <FiLogOut className="w-3.5 h-3.5" />
+                      <span>Sign Out</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
               <Link
-                href="/submit"
-                className="p-2 rounded-full bg-accent text-white shadow-[0_0_15px_rgba(233,69,96,0.5)]"
-                title="Submit Film"
+                href="/auth"
+                data-testid="nav-signin"
+                className="px-3.5 py-2 border border-[#24242b] hover:border-[#f5f2eb] text-[#f5f2eb] text-[11px] font-mono font-medium uppercase tracking-[0.12em] transition-colors"
               >
-                <FiPlusCircle className="w-4 h-4" />
+                Sign In
               </Link>
-              <button
-                onClick={() => setIsSideNavOpen(true)}
-                className="p-2 rounded-xl text-gray-400 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition-colors"
-                aria-label="Open Menu"
-              >
-                <FiMenu className="w-6 h-6" />
-              </button>
-            </div>
-
+            )}
           </div>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+            className="lg:hidden p-2 border border-[#24242b] text-[#f5f2eb] hover:border-[#d4a253]"
+          >
+            {mobileOpen ? <FiX className="w-5 h-5" /> : <FiMenu className="w-5 h-5" />}
+          </button>
         </div>
-      </header>
+      </div>
 
       {/* Mobile Drawer */}
-      {isSideNavOpen && (
-        <div className="fixed inset-0 z-50 flex">
-          <div
-            className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity"
-            onClick={() => setIsSideNavOpen(false)}
-          />
-
-          <div className="relative ml-auto w-4/5 max-w-sm bg-gray-950 h-full border-l border-white/10 p-6 flex flex-col justify-between shadow-2xl z-10">
-            <div>
-              <div className="flex items-center justify-between pb-6 border-b border-white/10">
-                <BrandLogo size="sm" />
-                <button
-                  onClick={() => setIsSideNavOpen(false)}
-                  className="p-2 rounded-xl text-gray-400 hover:text-white bg-white/5"
-                >
-                  <FiX className="w-5 h-5" />
-                </button>
-              </div>
-
-              <nav className="mt-6 space-y-1">
-                {navItems.map((item) => {
-                  const active = isActive(item.href)
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setIsSideNavOpen(false)}
-                      className={`flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-semibold transition-all ${
-                        active
-                          ? 'bg-gradient-to-r from-accent/20 to-cyan-500/20 text-white border border-cyan-500/30'
-                          : 'text-gray-300 hover:text-white hover:bg-white/5'
-                      }`}
-                    >
-                      <item.icon className={`w-5 h-5 ${active ? 'text-cyan-400' : 'text-gray-400'}`} />
-                      <span>{item.label}</span>
-                    </Link>
-                  )
-                })}
-              </nav>
-            </div>
-
-            <div className="pt-6 border-t border-white/10 space-y-3">
-              <Link
-                href="/submit"
-                onClick={() => setIsSideNavOpen(false)}
-                className="w-full py-3 rounded-2xl bg-accent text-white font-bold text-center block shadow-[0_0_20px_rgba(233,69,96,0.5)]"
-              >
-                Submit Content
-              </Link>
-              {user ? (
-                <button
-                  onClick={() => {
-                    logout()
-                    setIsSideNavOpen(false)
-                  }}
-                  className="w-full py-2.5 rounded-2xl border border-white/10 text-gray-400 hover:text-white text-xs font-semibold text-center block"
-                >
-                  Sign Out
-                </button>
-              ) : (
-                <Link
-                  href="/auth"
-                  onClick={() => setIsSideNavOpen(false)}
-                  className="w-full py-2.5 rounded-2xl border border-white/10 text-gray-300 hover:text-white text-xs font-semibold text-center block"
-                >
-                  Sign In
-                </Link>
-              )}
-            </div>
-
+      {mobileOpen && (
+        <div className="lg:hidden border-t border-[#24242b] bg-[#111114] px-4 py-4 space-y-1">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className={`block px-3 py-2.5 text-xs font-mono uppercase tracking-[0.12em] ${
+                isActive(item.href)
+                  ? 'text-[#d4a253] bg-[#17171c]'
+                  : 'text-[#a3a099] hover:text-[#f5f2eb]'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="pt-3 mt-2 border-t border-[#24242b] flex items-center gap-2">
+            <Link
+              href="/submit"
+              onClick={() => setMobileOpen(false)}
+              className="flex-1 text-center py-2.5 bg-[#d4a253] text-[#09090b] text-xs font-mono font-semibold uppercase tracking-wider"
+            >
+              Submit Film
+            </Link>
+            <Link
+              href="/auth"
+              onClick={() => setMobileOpen(false)}
+              className="flex-1 text-center py-2.5 border border-[#24242b] text-[#f5f2eb] text-xs font-mono uppercase tracking-wider"
+            >
+              {user ? 'Account' : 'Sign In'}
+            </Link>
           </div>
         </div>
       )}
-    </>
+    </header>
   )
 }

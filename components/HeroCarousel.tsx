@@ -1,14 +1,13 @@
 import { useState, useEffect } from 'react'
+import Link from 'next/link'
 import { supabase, Carousel, getFallbackCarousel } from '../lib/supabase'
 import ImageWithFallback from './ui/ImageWithFallback'
 import VideoModal from './ui/VideoModal'
-import { FiChevronLeft, FiChevronRight, FiPlay, FiInfo } from 'react-icons/fi'
-import Link from 'next/link'
+import { FiChevronLeft, FiChevronRight, FiPlay, FiArrowUpRight } from 'react-icons/fi'
 
 export default function HeroCarousel() {
-  const [items, setItems] = useState<Carousel[]>([])
+  const [items, setItems] = useState<Carousel[]>(getFallbackCarousel())
   const [index, setIndex] = useState(0)
-  const [loading, setLoading] = useState(true)
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false)
 
   useEffect(() => {
@@ -19,51 +18,42 @@ export default function HeroCarousel() {
           .select('*')
           .eq('is_active', true)
           .order('order_index')
-
-        if (error || !data || data.length === 0) {
-          setItems(getFallbackCarousel())
-        } else {
+        if (!error && data && data.length > 0) {
           setItems(data)
         }
-      } catch (err) {
-        setItems(getFallbackCarousel())
-      } finally {
-        setLoading(false)
+      } catch {
+        // Keep verified fallback items
       }
     }
     load()
   }, [])
 
   useEffect(() => {
-    if (!items.length) return
+    if (!items.length || isVideoModalOpen) return
     const t = setInterval(() => {
       setIndex((i) => (i + 1) % items.length)
-    }, 7000)
+    }, 8000)
     return () => clearInterval(t)
-  }, [items.length])
+  }, [items.length, isVideoModalOpen])
 
-  if (loading || items.length === 0) {
-    return (
-      <div className="h-[70vh] sm:h-[82vh] bg-gray-950 flex items-center justify-center">
-        <div className="flex items-center gap-3 text-cyan-400 tracking-widest text-sm font-semibold animate-pulse">
-          <div className="w-3 h-3 rounded-full bg-cyan-400 animate-ping" />
-          <span>LOADING CINEMA PREVIEW</span>
-        </div>
-      </div>
-    )
-  }
+  const current = items[index] || items[0]
+  if (!current) return null
 
-  const current = items[index]
+  const trailerUrl = current.trailer_url || 'https://www.youtube.com/embed/uYPbbksJxIg'
+  const detailHref = current.target_href || '/top-movies'
 
   return (
-    <section className="relative h-[72vh] sm:h-[85vh] w-full bg-gray-950 overflow-hidden select-none">
-      {/* 4K Backdrop Image - 100% Crystal Clear Clarity without heavy overlays */}
+    <section
+      data-testid="hero-carousel"
+      className="relative h-[74vh] sm:h-[84vh] min-h-[540px] w-full bg-[#09090b] overflow-hidden border-b border-[#24242b]"
+    >
+      {/* Widescreen 16:9 Cinema Frame */}
       {items.map((item, i) => {
         const isActive = i === index
         return (
           <div
             key={item.id}
-            className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+            className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
               isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
             }`}
           >
@@ -72,89 +62,116 @@ export default function HeroCarousel() {
               alt={item.title}
               fill
               priority={i === 0}
-              unoptimized={true}
-              className={`object-cover object-center transition-transform duration-[8000ms] ease-out ${
-                isActive ? 'scale-105' : 'scale-100'
+              className={`object-cover object-center transition-transform duration-[9000ms] ease-out ${
+                isActive ? 'scale-[1.04]' : 'scale-100'
               }`}
             />
-            {/* Extremely light bottom gradient only at the very bottom edge for text readability */}
-            <div className="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-gray-950 via-gray-950/60 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#09090b] via-[#09090b]/45 to-[#09090b]/25" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#09090b]/85 via-[#09090b]/35 to-transparent" />
           </div>
         )
       })}
 
-      {/* Minimalist Floating Bottom Bar — Leaves 90% of image completely open */}
-      <div className="relative z-30 max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-8 sm:pb-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          
-          {/* Title & Compact Play Button */}
-          <div className="flex flex-col gap-2">
-            <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]">
+      {/* Editorial Overlay Content */}
+      <div className="relative z-20 max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-10 sm:pb-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+          <div className="max-w-2xl">
+            <div className="flex items-center gap-3 mb-4">
+              <span className="hz-eyebrow">Featured Selection</span>
+              <span className="w-8 h-[1px] bg-[#d4a253]/60" />
+              <span
+                data-testid="hero-slide-counter"
+                className="font-mono text-[11px] tracking-[0.14em] text-[#a3a099]"
+              >
+                {String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}
+              </span>
+            </div>
+
+            <h1
+              data-testid="hero-title"
+              className="font-serif text-5xl sm:text-7xl font-bold text-[#f5f2eb] tracking-tight leading-[0.98]"
+            >
               {current.title}
             </h1>
-            <p className="text-gray-200 text-xs sm:text-sm max-w-xl line-clamp-1 drop-shadow-md">
-              {current.description}
-            </p>
 
-            <div className="flex items-center gap-3 pt-2">
+            {current.description && (
+              <p className="mt-4 text-sm sm:text-base text-[#d2cfc8] leading-relaxed max-w-xl">
+                {current.description}
+              </p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3 mt-7">
               <button
+                type="button"
                 onClick={() => setIsVideoModalOpen(true)}
-                className="px-5 py-2 rounded-full bg-accent hover:bg-accent-hover text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-[0_0_20px_rgba(233,69,96,0.6)] transition-all transform hover:scale-105 active:scale-95"
+                data-testid="btn-hero-trailer"
+                className="hz-btn-gold"
               >
-                <FiPlay className="w-3.5 h-3.5 fill-current" />
+                <FiPlay className="w-4 h-4 fill-current" />
                 <span>Watch Trailer</span>
               </button>
 
               <Link
-                href="/top-movies"
-                className="px-4 py-2 rounded-full bg-black/50 hover:bg-black/70 border border-white/20 text-white font-medium text-xs sm:text-sm backdrop-blur-md transition-all flex items-center gap-1.5"
+                href={detailHref}
+                data-testid="btn-hero-details"
+                className="hz-btn-ghost bg-[#09090b]/50 backdrop-blur-sm"
               >
-                <FiInfo className="w-3.5 h-3.5" />
-                <span>Details</span>
+                <span>Read Dossier</span>
+                <FiArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
           </div>
 
-          {/* Minimal Controls */}
-          <div className="flex items-center gap-3 self-end sm:self-auto bg-black/60 backdrop-blur-xl px-4 py-2 rounded-full border border-white/10">
-            <div className="flex items-center gap-1.5 mr-2">
-              {items.map((_, i) => (
+          {/* Numbered Filmstrip Controls */}
+          <div className="flex items-center gap-3 self-start lg:self-end">
+            <div className="flex items-center border border-[#2c2c35] bg-[#09090b]/80 backdrop-blur-sm">
+              {items.map((slide, i) => (
                 <button
-                  key={i}
+                  key={slide.id}
+                  type="button"
                   onClick={() => setIndex(i)}
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    i === index ? 'w-6 bg-cyan-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]' : 'w-1.5 bg-white/40 hover:bg-white/70'
+                  data-testid={`hero-dot-${i}`}
+                  aria-label={`Show slide ${i + 1}: ${slide.title}`}
+                  className={`px-3 py-2 font-mono text-[11px] transition-colors border-r border-[#24242b] last:border-r-0 ${
+                    i === index
+                      ? 'bg-[#d4a253] text-[#09090b] font-semibold'
+                      : 'text-[#a3a099] hover:text-[#f5f2eb] hover:bg-[#17171c]'
                   }`}
-                  aria-label={`Go to slide ${i + 1}`}
-                />
+                >
+                  {String(i + 1).padStart(2, '0')}
+                </button>
               ))}
             </div>
 
-            <button
-              onClick={() => setIndex((i) => (i - 1 + items.length) % items.length)}
-              className="p-1 rounded-full text-gray-300 hover:text-white transition-colors"
-              aria-label="Previous slide"
-            >
-              <FiChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setIndex((i) => (i + 1) % items.length)}
-              className="p-1 rounded-full text-gray-300 hover:text-white transition-colors"
-              aria-label="Next slide"
-            >
-              <FiChevronRight className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setIndex((i) => (i - 1 + items.length) % items.length)}
+                data-testid="btn-hero-prev"
+                aria-label="Previous slide"
+                className="p-2.5 border border-[#2c2c35] bg-[#09090b]/80 text-[#f5f2eb] hover:border-[#d4a253] hover:text-[#d4a253] transition-colors"
+              >
+                <FiChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIndex((i) => (i + 1) % items.length)}
+                data-testid="btn-hero-next"
+                aria-label="Next slide"
+                className="p-2.5 border border-[#2c2c35] bg-[#09090b]/80 text-[#f5f2eb] hover:border-[#d4a253] hover:text-[#d4a253] transition-colors"
+              >
+                <FiChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
-
         </div>
       </div>
 
-      {/* Universal Trailer Modal */}
       <VideoModal
         isOpen={isVideoModalOpen}
         onClose={() => setIsVideoModalOpen(false)}
-        videoUrl="https://www.youtube.com/embed/KPLWWIOCOOQ"
-        title={`${current.title} — Official Trailer`}
+        videoUrl={trailerUrl}
+        title={`${current.title} Official Trailer`}
       />
     </section>
   )

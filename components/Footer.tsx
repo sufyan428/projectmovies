@@ -1,50 +1,42 @@
 import Link from 'next/link'
 import BrandLogo from './ui/BrandLogo'
-import { FiHeart } from 'react-icons/fi'
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-950 border-t border-white/10 text-gray-400 py-12 relative overflow-hidden">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-cyan-950/5 to-transparent pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          
-          <div className="md:col-span-2 space-y-4">
-            <BrandLogo size="md" />
-            <p className="text-sm text-gray-400 max-w-md leading-relaxed">
-              Cinephile is a curated sanctuary celebrating cinema history, visual poetry, auteur journeys, video edits, and speculative film discourse.
+    <footer className="border-t border-[#24242b] bg-[#09090b] text-[#a3a099] mt-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-[#24242b]">
+          <div className="md:col-span-5 space-y-4">
+            <BrandLogo size="md" showText={true} />
+            <p className="text-sm text-[#a3a099] leading-relaxed max-w-sm">
+              An editorial archive for film lovers. Curated weekly selections, overlooked gems, montage craft, community debates, and long-form criticism.
             </p>
           </div>
 
-          <div>
-            <h4 className="text-white font-bold text-xs tracking-wider uppercase mb-4">Discover</h4>
+          <div className="md:col-span-3 space-y-3">
+            <h3 className="hz-eyebrow">Archive</h3>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/top-movies" className="hover:text-cyan-400 transition-colors">Top Movies</Link></li>
-              <li><Link href="/underrated-movies" className="hover:text-cyan-400 transition-colors">Underrated Gems</Link></li>
-              <li><Link href="/edits" className="hover:text-cyan-400 transition-colors">Cinema Edits</Link></li>
-              <li><Link href="/debates" className="hover:text-cyan-400 transition-colors">Community Debates</Link></li>
+              <li><Link href="/top-movies" className="hover:text-[#f5f2eb] transition-colors">Top Films</Link></li>
+              <li><Link href="/underrated-movies" className="hover:text-[#f5f2eb] transition-colors">Hidden Gems</Link></li>
+              <li><Link href="/edits" className="hover:text-[#f5f2eb] transition-colors">Video Edits</Link></li>
+              <li><Link href="/journeys" className="hover:text-[#f5f2eb] transition-colors">Auteur Journeys</Link></li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-white font-bold text-xs tracking-wider uppercase mb-4">Community</h4>
+          <div className="md:col-span-4 space-y-3">
+            <h3 className="hz-eyebrow">Community</h3>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/submit" className="hover:text-cyan-400 transition-colors">Submit a Film</Link></li>
-              <li><Link href="/journeys" className="hover:text-cyan-400 transition-colors">Director Journeys</Link></li>
-              <li><Link href="/blog" className="hover:text-cyan-400 transition-colors">Editorial Journal</Link></li>
-              <li><Link href="/admin" className="hover:text-cyan-400 transition-colors">Admin Portal</Link></li>
+              <li><Link href="/debates" className="hover:text-[#f5f2eb] transition-colors">Debate Arena</Link></li>
+              <li><Link href="/reviews" className="hover:text-[#f5f2eb] transition-colors">Film Reviews</Link></li>
+              <li><Link href="/blog" className="hover:text-[#f5f2eb] transition-colors">Editorial Journal</Link></li>
+              <li><Link href="/submit" className="hover:text-[#d4a253] transition-colors">Submit a Recommendation</Link></li>
             </ul>
           </div>
-
         </div>
 
-        <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-gray-500 gap-4">
-          <p>© {new Date().getFullYear()} Cinephile Universe. Curated with devotion for cinema enthusiasts.</p>
-          <div className="flex items-center gap-1 text-gray-400">
-            <span>Crafted for true film lovers</span>
-            <FiHeart className="w-3.5 h-3.5 text-accent fill-current" />
-          </div>
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#6e6b65]">
+          <p>© {new Date().getFullYear()} HighZone Cinema Archive. Curated by Sufyan Ahmed.</p>
+          <p className="uppercase tracking-[0.14em]">24fps · 70mm · Archival Edition</p>
         </div>
       </div>
     </footer>
