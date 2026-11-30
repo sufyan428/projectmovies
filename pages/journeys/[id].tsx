@@ -2,13 +2,11 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { motion } from 'framer-motion'
-import { ArrowLeft } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
 import SEOHead from '../../components/ui/SEOHead'
 import TiltCinemaCard from '../../components/cinema/TiltCinemaCard'
-import LiveTimecode from '../../components/cinema/LiveTimecode'
 import { supabase, type Journey } from '../../lib/supabase'
 import { SEED_JOURNEYS } from '../../lib/seedData'
 
@@ -55,15 +53,13 @@ export default function JourneyDetailPage() {
 
       <main className="pt-24 pb-24">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
+          <div className="mb-10">
             <Link
               href="/journeys"
-              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#989aa3] hover:text-[#f4f2ec]"
+              className="text-xs font-semibold uppercase tracking-[0.12em] text-[#989aa3] hover:text-[#f4f2ec]"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back to Auteur Journeys</span>
+              Back to Journeys
             </Link>
-            <LiveTimecode prefix="BIOGRAPHY" />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start pb-14 border-b border-[#22242d]">
@@ -85,33 +81,18 @@ export default function JourneyDetailPage() {
             </div>
 
             <div className="md:col-span-7">
-              <span className="hz-eyebrow block mb-3 uppercase">
-                ARCHIVE DOSSIER / {journey.category}
-              </span>
-              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#f4f2ec] leading-tight">
+              <span className="hz-eyebrow block mb-3 uppercase">{journey.category}</span>
+              <h1 className="font-display text-4xl sm:text-5xl font-bold uppercase text-[#f4f2ec] leading-tight">
                 {journey.person_name}
               </h1>
-              <p className="mt-6 text-base sm:text-lg text-[#d6d3cb] leading-relaxed">
+              <p className="mt-5 text-base sm:text-lg text-[#d6d3cb] leading-relaxed">
                 {journey.description}
               </p>
-
-              <div className="mt-8 pt-6 border-t border-[#22242d] grid grid-cols-2 gap-4 font-mono text-[10px] uppercase tracking-[0.18em]">
-                <div>
-                  <span className="text-[#616470] block">DISCIPLINE</span>
-                  <span className="text-[#f4f2ec] mt-1 block">{journey.category}</span>
-                </div>
-                <div>
-                  <span className="text-[#616470] block">RECORDED CHAPTERS</span>
-                  <span className="text-[#f4f2ec] mt-1 block">{milestones.length} MILESTONES</span>
-                </div>
-              </div>
             </div>
           </div>
 
-          {/* Animated 35mm Vertical Film-Reel Timeline */}
           <section className="pt-14">
-            <span className="hz-eyebrow block mb-2">CHRONOLOGICAL REEL</span>
-            <h2 className="font-display text-3xl font-extrabold text-[#f4f2ec] mb-10">
+            <h2 className="font-display text-3xl font-bold uppercase text-[#f4f2ec] mb-10">
               Career Milestones
             </h2>
 
@@ -123,16 +104,14 @@ export default function JourneyDetailPage() {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.45, delay: idx * 0.06 }}
-                  className="relative bg-[#0d0e12] border border-[#22242d] hover:border-[#f4f2ec]/40 transition-colors p-6"
+                  className="relative bg-[#0d0e12] border border-[#22242d] p-6"
                 >
-                  <span className="absolute -left-[41px] sm:-left-[57px] top-7 w-4 h-4 rounded-full bg-[#060608] border-2 border-[#e6323a]" />
-                  <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#e6323a]">
-                    REEL {String(idx + 1).padStart(2, '0')} / {m.year}
-                  </span>
-                  <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-[#f4f2ec]">
+                  <span className="absolute -left-[41px] sm:-left-[57px] top-7 w-3.5 h-3.5 rounded-full bg-[#060608] border-2 border-[#e6323a]" />
+                  <span className="font-mono text-xs font-semibold text-[#e6323a]">{m.year}</span>
+                  <h3 className="mt-1 font-display text-xl sm:text-2xl font-semibold uppercase text-[#f4f2ec]">
                     {m.title}
                   </h3>
-                  <p className="mt-2.5 text-sm sm:text-base text-[#989aa3] leading-relaxed">
+                  <p className="mt-2 text-sm sm:text-base text-[#989aa3] leading-relaxed">
                     {m.description}
                   </p>
                 </motion.article>

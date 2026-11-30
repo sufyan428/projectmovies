@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Film, LogOut, Menu, Plus, User, X } from 'lucide-react'
+import { LogOut, Menu, X } from 'lucide-react'
 import { useAuth } from '../contexts/AuthContext'
 import BrandLogo from './ui/BrandLogo'
 
@@ -36,12 +36,6 @@ export default function Header() {
   const isActive = (href: string) =>
     router.pathname === href || router.pathname.startsWith(`${href}/`)
 
-  const replayIntro = () => {
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('highzone:replay-intro'))
-    }
-  }
-
   return (
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
@@ -50,18 +44,11 @@ export default function Header() {
           : 'bg-gradient-to-b from-[#060608]/95 via-[#060608]/65 to-transparent border-b border-transparent'
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-[74px] flex items-center justify-between gap-4">
-        <div className="flex items-center gap-5 shrink-0">
-          <Link href="/" aria-label="HighZone Home">
-            <BrandLogo />
-          </Link>
-          <span className="hidden 2xl:inline-flex items-center gap-1.5 px-2 py-0.5 border border-[#22242d] bg-[#0d0e12]/80 font-mono text-[9px] uppercase tracking-[0.2em] text-[#989aa3]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#e6323a] animate-pulse" />
-            24 FPS
-          </span>
-        </div>
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-[72px] flex items-center justify-between gap-4">
+        <Link href="/" aria-label="HighZone Home" className="shrink-0">
+          <BrandLogo />
+        </Link>
 
-        {/* Desktop Projection HUD Nav */}
         <nav className="hidden lg:flex items-center gap-1" aria-label="Primary navigation">
           {NAV_LINKS.map((item) => {
             const active = isActive(item.href)
@@ -69,7 +56,7 @@ export default function Header() {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
+                className={`relative px-3.5 py-2 text-xs font-medium uppercase tracking-[0.09em] transition-colors ${
                   active ? 'text-[#f4f2ec]' : 'text-[#989aa3] hover:text-[#f4f2ec]'
                 }`}
               >
@@ -78,7 +65,7 @@ export default function Header() {
                   <motion.span
                     layoutId="activeNavBeam"
                     transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-x-3 -bottom-0.5 h-[2px] bg-[#e6323a]"
+                    className="absolute inset-x-3.5 -bottom-0.5 h-[2px] bg-[#e6323a]"
                   />
                 )}
               </Link>
@@ -86,30 +73,17 @@ export default function Header() {
           })}
         </nav>
 
-        {/* Right Utility Controls */}
         <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={replayIntro}
-            title="Replay 35mm Projector Intro"
-            aria-label="Replay 35mm Projector Intro"
-            className="w-9 h-9 flex items-center justify-center bg-[#14151a] border border-[#2c2f3a] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#f4f2ec] transition-colors"
-          >
-            <Film className="w-3.5 h-3.5" />
-          </button>
-
           <Link
             href="/submit"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] border border-[#e6323a] bg-[#e6323a] text-white text-xs font-semibold uppercase tracking-[0.09em] hover:bg-[#c9232b] hover:border-[#c9232b] transition-colors"
+            className="px-4 py-2 rounded-[2px] bg-[#e6323a] text-white text-xs font-semibold uppercase tracking-[0.08em] hover:bg-[#c9232b] transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Submit</span>
+            Submit
           </Link>
 
           {user ? (
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#14151a] border border-[#2c2f3a] text-xs text-[#f4f2ec] font-medium">
-                <User className="w-3.5 h-3.5 text-[#e6323a]" />
+              <span className="px-3 py-2 bg-[#14151a] border border-[#2c2f3a] text-xs text-[#f4f2ec] font-medium">
                 {user.user_metadata?.name || user.email?.split('@')[0] || 'Member'}
               </span>
               <button
@@ -125,14 +99,13 @@ export default function Header() {
           ) : (
             <Link
               href="/auth"
-              className="px-4 py-2 rounded-[2px] bg-[#f4f2ec] text-[#060608] text-xs font-semibold uppercase tracking-[0.09em] hover:bg-white transition-colors"
+              className="px-4 py-2 rounded-[2px] bg-[#f4f2ec] text-[#060608] text-xs font-semibold uppercase tracking-[0.08em] hover:bg-white transition-colors"
             >
               Sign In
             </Link>
           )}
         </div>
 
-        {/* Mobile Toggle */}
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
@@ -143,7 +116,6 @@ export default function Header() {
         </button>
       </div>
 
-      {/* Mobile Drawer */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -160,14 +132,13 @@ export default function Header() {
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`flex items-center justify-between px-3 py-3 font-mono text-xs uppercase tracking-[0.16em] border-l-2 ${
+                    className={`block px-3 py-3 text-xs font-medium uppercase tracking-[0.12em] border-l-2 ${
                       active
                         ? 'border-[#e6323a] text-[#f4f2ec] bg-[#0d0e12]'
                         : 'border-transparent text-[#989aa3] hover:text-[#f4f2ec]'
                     }`}
                   >
-                    <span>{item.label}</span>
-                    <span className="text-[10px] text-[#616470]">35MM</span>
+                    {item.label}
                   </Link>
                 )
               })}

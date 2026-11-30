@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
@@ -34,28 +33,23 @@ export default function BlogIndexPage() {
     <div className="min-h-screen bg-[#f2efe9] text-[#0a0a0d]">
       <SEOHead
         title="Cinema Journal"
-        description="The Silver-Halide Print Edition: long-form essays on cinematography, sound architecture, and film editing."
+        description="Essays on cinematography, sound architecture, and film editing."
       />
       <Header />
 
-      {/* Dark Masthead Strip transitioning into Silver-Halide Print Broadsheet */}
-      <div className="bg-[#060608] text-[#f4f2ec] pt-24 pb-12 border-b border-[#22242d]">
+      <div className="bg-[#060608] text-[#f4f2ec] pt-24 pb-10 border-b border-[#22242d]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[#989aa3] mb-5">
-            <span className="text-[#e6323a]">SILVER-HALIDE PRINT EDITION / ISSUE NO. 14</span>
-            <span>LONG-FORM CRITICISM &amp; CRAFT</span>
-          </div>
+          <span className="hz-eyebrow block mb-2">Print Edition</span>
           <KineticTitle
             as="h1"
-            className="font-display text-4xl sm:text-6xl font-extrabold text-[#f4f2ec] tracking-tight"
+            className="font-display text-4xl sm:text-5xl font-bold uppercase text-[#f4f2ec]"
           >
-            Cinema <span className="font-serif italic font-normal text-[#d6d3cb]">Journal</span>
+            Cinema <span className="font-serif italic font-normal normal-case text-[#d6d3cb]">Journal</span>
           </KineticTitle>
         </div>
       </div>
 
-      {/* High-Contrast Archival Paper Broadsheet Body */}
-      <main className="py-16 sm:py-20">
+      <main className="py-14 sm:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
           {lead && (
             <Link
@@ -71,30 +65,28 @@ export default function BlogIndexPage() {
                   sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <span className="absolute top-4 left-4 px-2.5 py-1 bg-[#e6323a] font-mono text-[10px] uppercase tracking-[0.18em] text-white">
-                  COVER ESSAY
+                <span className="absolute top-4 left-4 px-2.5 py-1 bg-[#e6323a] text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+                  Cover Essay
                 </span>
               </div>
 
               <div className="lg:col-span-5">
-                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#e6323a]">
-                  FEATURE ESSAY / {lead.read_time || '6 min read'}
+                <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#e6323a]">
+                  {lead.read_time || '6 min read'}
                 </span>
-                <h2 className="mt-3 font-display text-2xl sm:text-3xl lg:text-[2.35rem] font-bold text-[#0a0a0d] group-hover:text-[#e6323a] transition-colors leading-[1.12]">
+                <h2 className="mt-2.5 font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-[#0a0a0d] group-hover:text-[#e6323a] transition-colors leading-[1.12]">
                   {lead.title}
                 </h2>
-                <p className="mt-5 text-base text-[#3c3e46] leading-relaxed">{lead.description}</p>
-                <div className="mt-7 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-[#0a0a0d] border-b border-[#0a0a0d] pb-1 group-hover:text-[#e6323a] group-hover:border-[#e6323a] transition-colors">
-                  <span>Read Full Essay</span>
-                  <ArrowUpRight className="w-4 h-4" />
-                </div>
+                <p className="mt-4 text-base text-[#3c3e46] leading-relaxed">{lead.description}</p>
+                <span className="mt-6 inline-block text-xs font-semibold uppercase tracking-[0.12em] text-[#0a0a0d] border-b border-[#0a0a0d] pb-1 group-hover:text-[#e6323a] group-hover:border-[#e6323a] transition-colors">
+                  Read Full Essay
+                </span>
               </div>
             </Link>
           )}
 
-          {/* Secondary Print Columns */}
           <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-            {rest.map((post, idx) => (
+            {rest.map((post) => (
               <Link key={post.id} href={`/blog/${post.id}`} className="group block">
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0a0a0d] border border-[#0a0a0d]/15">
                   <ImageWithFallback
@@ -106,13 +98,13 @@ export default function BlogIndexPage() {
                   />
                 </div>
                 <div className="mt-5">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e6323a]">
-                    ESSAY 0{idx + 2} / {post.author_name || 'Editorial'} / {post.read_time || '5 min'}
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#e6323a]">
+                    {post.read_time || '5 min read'}
                   </span>
-                  <h3 className="mt-2 font-display text-2xl font-bold text-[#0a0a0d] group-hover:text-[#e6323a] transition-colors leading-snug">
+                  <h3 className="mt-1.5 font-display text-2xl font-bold text-[#0a0a0d] group-hover:text-[#e6323a] transition-colors leading-snug">
                     {post.title}
                   </h3>
-                  <p className="mt-2.5 text-sm text-[#4a4c54] line-clamp-3 leading-relaxed">
+                  <p className="mt-2 text-sm text-[#4a4c54] line-clamp-3 leading-relaxed">
                     {post.description}
                   </p>
                 </div>

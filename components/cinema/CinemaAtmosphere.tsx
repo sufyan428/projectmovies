@@ -160,10 +160,9 @@ export default function CinemaAtmosphere() {
                 </motion.span>
               </div>
 
-              <div className="mt-7 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.28em] text-[#989aa3]">
-                <span className="w-2 h-2 rounded-full bg-[#e6323a] animate-pulse" />
-                <span>HIGHZONE PROJECTION ROOM</span>
-                <span className="text-[#616470]">/ 35MM</span>
+              <div className="mt-7 flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#989aa3]">
+                <span className="w-2 h-2 rounded-full bg-[#e6323a]" />
+                <span>HighZone Cinema</span>
               </div>
 
               <button

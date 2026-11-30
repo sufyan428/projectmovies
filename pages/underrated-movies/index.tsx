@@ -8,7 +8,6 @@ import ImageWithFallback from '../../components/ui/ImageWithFallback'
 import SEOHead from '../../components/ui/SEOHead'
 import TiltCinemaCard from '../../components/cinema/TiltCinemaCard'
 import KineticTitle from '../../components/cinema/KineticTitle'
-import LiveTimecode from '../../components/cinema/LiveTimecode'
 import { supabase, type UnderratedMovie } from '../../lib/supabase'
 import { SEED_UNDERRATED_MOVIES } from '../../lib/seedData'
 
@@ -64,14 +63,13 @@ export default function UnderratedMoviesPage() {
     <div className="min-h-screen bg-[#060608] text-[#f4f2ec]">
       <SEOHead
         title="Hidden Gems"
-        description="The Underground Vault: overlooked films, cult thrillers, and midnight classics brought into sharp focus."
+        description="Overlooked films, cult thrillers, and midnight classics worth rediscovering."
       />
       <Header />
 
       <main className="relative pt-24 pb-24 overflow-hidden">
-        {/* Mysterious Blurred B&W Darkroom Fog */}
         {vaultBg && (
-          <div className="pointer-events-none absolute top-0 inset-x-0 h-[500px] overflow-hidden opacity-30">
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-[480px] overflow-hidden opacity-30">
             <ImageWithFallback
               src={vaultBg}
               alt=""
@@ -84,42 +82,34 @@ export default function UnderratedMoviesPage() {
         )}
 
         <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-          <div className="pt-6 pb-10 border-b border-white/10">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-              <span className="hz-eyebrow">UNDERGROUND VAULT / 35MM CONTACT SHEET</span>
-              <LiveTimecode prefix="VAULT" />
+          <div className="pt-6 pb-8 border-b border-white/10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <span className="hz-eyebrow block mb-2">Underground Vault</span>
+              <KineticTitle
+                as="h1"
+                className="font-display text-4xl sm:text-5xl font-bold uppercase text-[#f4f2ec]"
+              >
+                Hidden <span className="font-serif italic font-normal normal-case text-[#d6d3cb]">Gems</span>
+              </KineticTitle>
+              <p className="mt-2.5 text-sm text-[#989aa3] max-w-lg">
+                Overlooked films and midnight classics that deserve a much larger audience.
+              </p>
             </div>
 
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-              <div>
-                <KineticTitle
-                  as="h1"
-                  className="font-display text-4xl sm:text-6xl font-extrabold text-[#f4f2ec] tracking-tight"
-                >
-                  Hidden <span className="font-serif italic font-normal text-[#d6d3cb]">Gems</span>
-                </KineticTitle>
-                <p className="mt-3 text-sm sm:text-base text-[#989aa3] max-w-xl">
-                  Overlooked masterworks pulled from the darkroom archive. Glide across any negative
-                  frame to snap it from silver-gelatin blur into crisp Technicolor focus.
-                </p>
-              </div>
-
-              <div className="relative w-full lg:w-80">
-                <Search className="w-4 h-4 text-[#616470] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search hidden gems..."
-                  aria-label="Search hidden gems"
-                  className="hz-input pl-10"
-                />
-              </div>
+            <div className="relative w-full lg:w-80">
+              <Search className="w-4 h-4 text-[#616470] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search hidden gems..."
+                aria-label="Search hidden gems"
+                className="hz-input pl-10"
+              />
             </div>
           </div>
 
-          {/* Genre Filter Strip */}
-          <div className="py-6 flex items-center gap-2 overflow-x-auto scrollbar-none">
+          <div className="py-5 flex items-center gap-2 overflow-x-auto scrollbar-none">
             {genres.map((genre) => {
               const active = selectedGenre === genre
               return (
@@ -127,7 +117,7 @@ export default function UnderratedMoviesPage() {
                   key={genre}
                   type="button"
                   onClick={() => setSelectedGenre(genre)}
-                  className={`relative px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] border transition-colors shrink-0 ${
+                  className={`relative px-3.5 py-2 text-xs font-medium uppercase tracking-[0.08em] border transition-colors shrink-0 ${
                     active
                       ? 'border-[#e6323a] text-white'
                       : 'border-[#22242d] bg-[#0d0e12] text-[#989aa3] hover:text-[#f4f2ec]'
@@ -144,14 +134,13 @@ export default function UnderratedMoviesPage() {
                 </button>
               )
             })}
-            <span className="ml-auto font-mono text-[11px] text-[#616470] shrink-0 pl-4">
-              {filtered.length} REELS
+            <span className="ml-auto font-mono text-xs text-[#616470] shrink-0 pl-4">
+              {filtered.length} {filtered.length === 1 ? 'film' : 'films'}
             </span>
           </div>
 
-          {/* 35mm Contact Sheet Focus-Pull Grid */}
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {filtered.map((movie, idx) => (
+            {filtered.map((movie) => (
               <Link key={movie.id} href={`/underrated-movies/${movie.id}`} className="block">
                 <TiltCinemaCard maxTilt={5}>
                   <div className="bg-[#0d0e12] border border-[#22242d] group-hover:border-[#f4f2ec]/50 transition-colors p-2.5 h-full flex flex-col">
@@ -163,27 +152,21 @@ export default function UnderratedMoviesPage() {
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                         className="object-cover hz-blur-pull group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#060608]/85 via-transparent to-transparent" />
-                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-[#060608]/85 border border-white/15 font-mono text-[9px] uppercase tracking-[0.16em] text-[#f4f2ec]">
-                        NEG {String(idx + 1).padStart(2, '0')}A
-                      </span>
-                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#060608]/85 border border-white/15 inline-flex items-center gap-1 font-mono text-[10px] text-[#f4f2ec]">
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#060608]/80 via-transparent to-transparent" />
+                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#0b0c0f] inline-flex items-center gap-1 font-mono text-[11px] text-[#f4f2ec]">
                         <Star className="w-3 h-3 fill-[#e6323a] text-[#e6323a]" />
                         {Number(movie.rating || 8.5).toFixed(1)}
-                      </span>
-                      <span className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity px-2 py-0.5 bg-[#e6323a] font-mono text-[9px] uppercase tracking-[0.16em] text-white">
-                        FOCUS LOCKED
                       </span>
                     </div>
 
                     <div className="pt-3.5 pb-1 px-1 flex-1 flex flex-col">
-                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#616470] truncate">
-                        {movie.genre || 'Independent'} / {movie.release_year || 2024}
+                      <p className="text-[11px] text-[#616470] truncate">
+                        {movie.release_year || 2024} · {movie.genre || 'Independent'}
                       </p>
-                      <h2 className="mt-1 font-display text-lg font-bold text-[#f4f2ec] group-hover:text-[#e6323a] transition-colors truncate">
+                      <h2 className="mt-1 font-display text-lg font-semibold uppercase text-[#f4f2ec] group-hover:text-[#e6323a] transition-colors truncate">
                         {movie.title}
                       </h2>
-                      <p className="mt-1.5 text-xs text-[#989aa3] line-clamp-2 leading-relaxed">
+                      <p className="mt-1 text-xs text-[#989aa3] line-clamp-2 leading-relaxed">
                         {movie.description}
                       </p>
                     </div>

@@ -1,11 +1,10 @@
 import React, { useState } from 'react'
 import { motion } from 'framer-motion'
-import { CheckCircle2, Film, MessageSquare, Send, Sparkles, Star } from 'lucide-react'
+import { CheckCircle2, Star } from 'lucide-react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import SEOHead from '../components/ui/SEOHead'
 import KineticTitle from '../components/cinema/KineticTitle'
-import LiveTimecode from '../components/cinema/LiveTimecode'
 import { useAuth } from '../contexts/AuthContext'
 
 type SubmissionType = 'review' | 'edit' | 'underrated'
@@ -21,7 +20,7 @@ export default function SubmitPage() {
   const [videoUrl, setVideoUrl] = useState('')
   const [imageUrl, setImageUrl] = useState('')
   const [year, setYear] = useState('2024')
-  const [genre, setGenre] = useState('Thriller / Drama')
+  const [genre, setGenre] = useState('Thriller')
   const [body, setBody] = useState('')
 
   const [submitting, setSubmitting] = useState(false)
@@ -60,7 +59,7 @@ export default function SubmitPage() {
       }
 
       setStatus('success')
-      setMessage(data.message || 'Submission recorded in the HighZone archive.')
+      setMessage(data.message || 'Published to HighZone.')
       setTitle('')
       setMovieTitle('')
       setVideoUrl('')
@@ -68,7 +67,7 @@ export default function SubmitPage() {
       setBody('')
     } catch (err: any) {
       setStatus('error')
-      setMessage(err?.message || 'Could not submit right now. Please check the fields and retry.')
+      setMessage(err?.message || 'Could not submit right now. Please try again.')
     } finally {
       setSubmitting(false)
     }
@@ -77,45 +76,36 @@ export default function SubmitPage() {
   return (
     <div className="min-h-screen bg-[#060608] text-[#f4f2ec]">
       <SEOHead
-        title="Submit to Archive"
-        description="Projectionist Submission Desk: contribute a critic ticket, video edit, or hidden gem to the HighZone cinema archive."
+        title="Submit"
+        description="Contribute a film review, video edit, or hidden gem to HighZone."
       />
       <Header />
 
       <main className="pt-24 pb-24">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-          {/* Masthead */}
-          <div className="pt-6 pb-10 border-b border-white/10">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-              <span className="hz-eyebrow">PROJECTIONIST DESK / COMMUNITY ARCHIVE</span>
-              <LiveTimecode prefix="INGEST" />
-            </div>
+          <div className="pt-6 pb-8 border-b border-white/10">
+            <span className="hz-eyebrow block mb-2">Community</span>
             <KineticTitle
               as="h1"
-              className="font-display text-4xl sm:text-6xl font-extrabold text-[#f4f2ec] tracking-tight"
+              className="font-display text-4xl sm:text-5xl font-bold uppercase text-[#f4f2ec]"
             >
-              Submit to{' '}
-              <span className="font-serif italic font-normal text-[#d6d3cb]">HighZone</span>
+              Submit to <span className="font-serif italic font-normal normal-case text-[#d6d3cb]">HighZone</span>
             </KineticTitle>
-            <p className="mt-3 text-sm sm:text-base text-[#989aa3] max-w-2xl">
-              File a critic ticket, widescreen montage, or overlooked film recommendation directly
-              into our live Supabase archive and watch your cinema card update live.
+            <p className="mt-2.5 text-sm text-[#989aa3] max-w-lg">
+              Share a review, video edit, or hidden gem with the community.
             </p>
           </div>
 
           <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-            {/* Left 7 Cols: Submission Form */}
             <div className="lg:col-span-7">
-              {/* Type Tabs */}
               <div className="grid grid-cols-3 gap-2 mb-6">
                 {(
                   [
-                    { id: 'review', label: 'Film Review', icon: MessageSquare },
-                    { id: 'edit', label: 'Video Edit', icon: Film },
-                    { id: 'underrated', label: 'Hidden Gem', icon: Sparkles },
+                    { id: 'review', label: 'Film Review' },
+                    { id: 'edit', label: 'Video Edit' },
+                    { id: 'underrated', label: 'Hidden Gem' },
                   ] as const
                 ).map((tab) => {
-                  const Icon = tab.icon
                   const active = type === tab.id
                   return (
                     <button
@@ -126,7 +116,7 @@ export default function SubmitPage() {
                         setStatus('idle')
                         setMessage('')
                       }}
-                      className={`relative py-3 px-3 border flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
+                      className={`relative py-3 px-3 border text-xs font-semibold uppercase tracking-[0.08em] transition-colors ${
                         active
                           ? 'border-[#e6323a] text-white'
                           : 'border-[#22242d] bg-[#0d0e12] text-[#989aa3] hover:text-[#f4f2ec]'
@@ -139,7 +129,6 @@ export default function SubmitPage() {
                           transition={{ type: 'spring', stiffness: 360, damping: 30 }}
                         />
                       )}
-                      <Icon className="w-3.5 h-3.5 relative z-10" />
                       <span className="relative z-10">{tab.label}</span>
                     </button>
                   )
@@ -154,9 +143,9 @@ export default function SubmitPage() {
                   <div>
                     <label
                       htmlFor="submit-title"
-                      className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                      className="block text-xs font-medium text-[#989aa3] mb-1.5"
                     >
-                      {type === 'edit' ? 'Montage Title' : 'Film Title'}
+                      {type === 'edit' ? 'Edit Title' : 'Film Title'}
                     </label>
                     <input
                       id="submit-title"
@@ -164,14 +153,14 @@ export default function SubmitPage() {
                       required
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      placeholder={type === 'edit' ? 'e.g. Arrival | Language of Time' : 'e.g. Prisoners'}
+                      placeholder={type === 'edit' ? 'Arrival | Language of Time' : 'Prisoners'}
                       className="hz-input"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="submit-author"
-                      className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                      className="block text-xs font-medium text-[#989aa3] mb-1.5"
                     >
                       Your Name
                     </label>
@@ -180,7 +169,7 @@ export default function SubmitPage() {
                       type="text"
                       value={authorName}
                       onChange={(e) => setAuthorName(e.target.value)}
-                      placeholder="Your critic or editor credit"
+                      placeholder="Your name"
                       className="hz-input"
                     />
                   </div>
@@ -191,9 +180,9 @@ export default function SubmitPage() {
                     <div>
                       <label
                         htmlFor="submit-rating"
-                        className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                        className="block text-xs font-medium text-[#989aa3] mb-1.5"
                       >
-                        Score (1 to 10)
+                        Rating (1 to 10)
                       </label>
                       <input
                         id="submit-rating"
@@ -209,9 +198,9 @@ export default function SubmitPage() {
                     <div>
                       <label
                         htmlFor="submit-verdict"
-                        className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                        className="block text-xs font-medium text-[#989aa3] mb-1.5"
                       >
-                        Verdict Stamp
+                        Verdict
                       </label>
                       <select
                         id="submit-verdict"
@@ -231,23 +220,23 @@ export default function SubmitPage() {
                     <div>
                       <label
                         htmlFor="submit-movie-ref"
-                        className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                        className="block text-xs font-medium text-[#989aa3] mb-1.5"
                       >
-                        Featured Film
+                        Film
                       </label>
                       <input
                         id="submit-movie-ref"
                         type="text"
                         value={movieTitle}
                         onChange={(e) => setMovieTitle(e.target.value)}
-                        placeholder="e.g. Blade Runner 2049"
+                        placeholder="Blade Runner 2049"
                         className="hz-input"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="submit-video-url"
-                        className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                        className="block text-xs font-medium text-[#989aa3] mb-1.5"
                       >
                         YouTube URL
                       </label>
@@ -269,7 +258,7 @@ export default function SubmitPage() {
                     <div>
                       <label
                         htmlFor="submit-year"
-                        className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                        className="block text-xs font-medium text-[#989aa3] mb-1.5"
                       >
                         Release Year
                       </label>
@@ -286,7 +275,7 @@ export default function SubmitPage() {
                     <div>
                       <label
                         htmlFor="submit-genre"
-                        className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                        className="block text-xs font-medium text-[#989aa3] mb-1.5"
                       >
                         Genre
                       </label>
@@ -295,7 +284,7 @@ export default function SubmitPage() {
                         type="text"
                         value={genre}
                         onChange={(e) => setGenre(e.target.value)}
-                        placeholder="e.g. Neo-Noir / Sci-Fi"
+                        placeholder="Thriller"
                         className="hz-input"
                       />
                     </div>
@@ -305,9 +294,9 @@ export default function SubmitPage() {
                 <div>
                   <label
                     htmlFor="submit-image"
-                    className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                    className="block text-xs font-medium text-[#989aa3] mb-1.5"
                   >
-                    Poster or Still Image URL (optional)
+                    Image URL (optional)
                   </label>
                   <input
                     id="submit-image"
@@ -322,13 +311,13 @@ export default function SubmitPage() {
                 <div>
                   <label
                     htmlFor="submit-body"
-                    className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                    className="block text-xs font-medium text-[#989aa3] mb-1.5"
                   >
                     {type === 'review'
-                      ? 'Your Review'
+                      ? 'Review'
                       : type === 'edit'
-                      ? 'Editorial Notes'
-                      : 'Why This Film Deserves Rediscovery'}
+                      ? 'Notes'
+                      : 'Why It Deserves a Watch'}
                   </label>
                   <textarea
                     id="submit-body"
@@ -336,7 +325,7 @@ export default function SubmitPage() {
                     required
                     value={body}
                     onChange={(e) => setBody(e.target.value)}
-                    placeholder="Share specific notes on cinematography, performances, score, or pacing..."
+                    placeholder="Write your notes here..."
                     className="hz-input resize-none"
                   />
                 </div>
@@ -346,14 +335,13 @@ export default function SubmitPage() {
                   disabled={submitting}
                   className="hz-btn-scarlet w-full disabled:opacity-60"
                 >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>{submitting ? 'Filing to Archive...' : 'Submit Contribution'}</span>
+                  {submitting ? 'Submitting...' : 'Submit Contribution'}
                 </button>
 
                 {message && (
                   <p
                     role="status"
-                    className={`font-mono text-xs flex items-center gap-2 ${
+                    className={`text-xs flex items-center gap-2 ${
                       status === 'error' ? 'text-[#e6323a]' : 'text-[#f4f2ec]'
                     }`}
                   >
@@ -366,17 +354,15 @@ export default function SubmitPage() {
               </form>
             </div>
 
-            {/* Right 5 Cols: Live Real-Time Cinema Ticket Preview */}
             <div className="lg:col-span-5 sticky top-24">
-              <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-[#616470]">
-                <span>LIVE PRINT PREVIEW</span>
-                <span className="text-[#e6323a]">{type.toUpperCase()} SPEC</span>
-              </div>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.12em] text-[#616470]">
+                Live Preview
+              </p>
 
               <div className="hz-ticket p-6 sm:p-8">
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-dashed border-[#2c2f3c]">
                   <span
-                    className={`px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] ${
+                    className={`px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ${
                       type === 'review' && verdict === 'bad'
                         ? 'bg-[#e6323a] text-white'
                         : 'bg-[#f4f2ec] text-[#060608]'
@@ -384,40 +370,32 @@ export default function SubmitPage() {
                   >
                     {type === 'review'
                       ? verdict === 'bad'
-                        ? 'FLAWED'
-                        : 'RECOMMENDED'
+                        ? 'Flawed'
+                        : 'Recommended'
                       : type === 'edit'
-                      ? 'CUTTING ROOM'
-                      : 'VAULT NOMINEE'}
+                      ? 'Video Edit'
+                      : 'Hidden Gem'}
                   </span>
                   {type === 'review' && (
                     <span className="inline-flex items-center gap-1 font-mono text-xs text-[#f4f2ec]">
                       <Star className="w-3.5 h-3.5 fill-[#e6323a] text-[#e6323a]" />
-                      {rating || '9.0'} / 10
+                      {rating || '9.0'}
                     </span>
                   )}
                 </div>
 
                 <div className="py-6">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#616470]">
-                    {type === 'underrated'
-                      ? `${genre || 'CINEMA'} / ${year || '2024'}`
-                      : type === 'edit'
-                      ? movieTitle || 'FEATURED FILM'
-                      : 'ADMIT ONE / COMMUNITY STUB'}
-                  </span>
-                  <h2 className="mt-2 font-display text-2xl sm:text-3xl font-extrabold text-[#f4f2ec] leading-tight break-words">
-                    {title || 'Your Title Appears Here'}
+                  <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#f4f2ec] leading-tight break-words">
+                    {title || 'Your Title'}
                   </h2>
-                  <p className="mt-4 text-sm text-[#989aa3] leading-relaxed min-h-[72px] break-words">
-                    {body ||
-                      'Start writing on the left to preview how your critic ticket or archive note will render on HighZone.'}
+                  <p className="mt-3 text-sm text-[#989aa3] leading-relaxed min-h-[72px] break-words">
+                    {body || 'Your review or notes will appear here as you type.'}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-dashed border-[#2c2f3c] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[#616470]">
-                  <span>BY {authorName || 'COMMUNITY MEMBER'}</span>
-                  <span>35MM ARCHIVE</span>
+                <div className="pt-4 border-t border-dashed border-[#2c2f3c] flex items-center justify-between text-xs text-[#616470]">
+                  <span>{authorName || 'Community Member'}</span>
+                  <span>HighZone</span>
                 </div>
               </div>
             </div>

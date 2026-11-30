@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check, Flame, MessageSquare, Send } from 'lucide-react'
+import { Check } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
 import SEOHead from '../../components/ui/SEOHead'
 import KineticTitle from '../../components/cinema/KineticTitle'
-import LiveTimecode from '../../components/cinema/LiveTimecode'
 import { useAuth } from '../../contexts/AuthContext'
 import { supabase, type Debate, type DebateComment } from '../../lib/supabase'
 import { SEED_DEBATES, SEED_DEBATE_COMMENTS } from '../../lib/seedData'
@@ -30,7 +29,7 @@ export default function DebatesPage() {
       const saved = localStorage.getItem('highzone_debate_votes')
       if (saved) setVotedMap(JSON.parse(saved))
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, [])
 
@@ -103,7 +102,7 @@ export default function DebatesPage() {
     try {
       localStorage.setItem('highzone_debate_votes', JSON.stringify(nextMap))
     } catch {
-      // ignore storage errors
+      // ignore
     }
 
     try {
@@ -115,7 +114,7 @@ export default function DebatesPage() {
         setDebates((prev) => prev.map((d) => (d.id === data.id ? { ...d, ...data } : d)))
       }
     } catch {
-      // optimistic UI retained
+      // keep optimistic update
     } finally {
       setVoting(false)
     }
@@ -156,7 +155,7 @@ export default function DebatesPage() {
         setComments((prev) => [data, ...prev])
       }
       setCommentText('')
-      setCommentStatus('Your argument has been added to the screening ledger.')
+      setCommentStatus('Your argument has been posted.')
     } catch {
       setCommentStatus('Could not post right now. Please try again.')
     } finally {
@@ -168,37 +167,26 @@ export default function DebatesPage() {
     <div className="min-h-screen bg-[#060608] text-[#f4f2ec]">
       <SEOHead
         title="Cinema Debates"
-        description="Split-screen cinema arena: cast persistent votes and defend your pick in community film matchups."
+        description="Vote on classic film matchups and share your perspective with the community."
       />
       <Header />
 
       <main className="pt-24 pb-24">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-          {/* Masthead */}
           <div className="pt-6 pb-8 border-b border-white/10">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-              <span className="hz-eyebrow inline-flex items-center gap-2">
-                <Flame className="w-3.5 h-3.5" />
-                VERSUS ARENA / LIVE COMMUNITY BALLOT
-              </span>
-              <LiveTimecode prefix="ARENA" />
-            </div>
-
+            <span className="hz-eyebrow block mb-2">Versus Arena</span>
             <KineticTitle
               as="h1"
-              className="font-display text-4xl sm:text-6xl font-extrabold text-[#f4f2ec] tracking-tight"
+              className="font-display text-4xl sm:text-5xl font-bold uppercase text-[#f4f2ec]"
             >
-              Cinema{' '}
-              <span className="font-serif italic font-normal text-[#d6d3cb]">Debates</span>
+              Cinema <span className="font-serif italic font-normal normal-case text-[#d6d3cb]">Debates</span>
             </KineticTitle>
-            <p className="mt-3 text-sm sm:text-base text-[#989aa3] max-w-2xl">
-              Two iconic films enter one split screen. Cast a live ballot and defend your stance in
-              the screening room ledger below.
+            <p className="mt-2.5 text-sm text-[#989aa3] max-w-lg">
+              Pick a side in each matchup and defend your take below.
             </p>
           </div>
 
-          {/* 35mm Matchup Switcher Strip */}
-          <div className="py-6 flex items-center gap-2.5 overflow-x-auto scrollbar-none">
+          <div className="py-5 flex items-center gap-2.5 overflow-x-auto scrollbar-none">
             {debates.map((d, idx) => {
               const active = d.id === activeDebate?.id
               return (
@@ -209,7 +197,7 @@ export default function DebatesPage() {
                   className={`relative px-4 py-2.5 border text-left transition-colors shrink-0 ${
                     active
                       ? 'border-[#e6323a] bg-[#14161c] text-[#f4f2ec]'
-                      : 'border-[#22242d] bg-[#0d0e12] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#343746]'
+                      : 'border-[#22242d] bg-[#0d0e12] text-[#989aa3] hover:text-[#f4f2ec]'
                   }`}
                 >
                   {active && (
@@ -218,10 +206,10 @@ export default function DebatesPage() {
                       className="absolute top-0 inset-x-0 h-[2px] bg-[#e6323a]"
                     />
                   )}
-                  <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-[#e6323a]">
-                    MATCHUP 0{idx + 1}
+                  <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#e6323a]">
+                    Matchup 0{idx + 1}
                   </span>
-                  <span className="block font-display text-xs sm:text-sm font-bold mt-0.5">
+                  <span className="block font-display text-sm font-semibold uppercase mt-0.5">
                     {d.movie1_title} vs {d.movie2_title}
                   </span>
                 </button>
@@ -229,15 +217,14 @@ export default function DebatesPage() {
             })}
           </div>
 
-          {/* Monumental Split-Screen Cinema Clash */}
           {activeDebate && (
             <section className="mt-2 bg-[#0d0e12] border border-[#22242d] overflow-hidden">
-              <div className="px-6 py-6 border-b border-[#22242d] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#f4f2ec]">
+              <div className="px-6 py-5 border-b border-[#22242d] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#f4f2ec]">
                   {activeDebate.debate_topic}
                 </h2>
-                <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#989aa3] shrink-0">
-                  {totalVotes.toLocaleString()} TOTAL VOTES
+                <span className="font-mono text-xs text-[#989aa3] shrink-0">
+                  {totalVotes.toLocaleString()} votes
                 </span>
               </div>
 
@@ -245,7 +232,6 @@ export default function DebatesPage() {
                 className="relative grid grid-cols-1 md:grid-cols-2"
                 onMouseLeave={() => setHoveredSide('none')}
               >
-                {/* Contender 1 */}
                 <div
                   onMouseEnter={() => setHoveredSide('left')}
                   className="relative flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#22242d] bg-black"
@@ -262,23 +248,23 @@ export default function DebatesPage() {
                           : 'grayscale-0 brightness-100 blur-0'
                       }`}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/30 to-transparent" />
-                    <span className="absolute top-4 left-4 px-2.5 py-1 bg-[#e6323a] font-mono text-[10px] uppercase tracking-[0.2em] text-white">
-                      SIDE A / {pct1}%
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/25 to-transparent" />
+                    <span className="absolute top-4 left-4 px-2.5 py-1 bg-[#e6323a] font-mono text-xs font-semibold text-white">
+                      {pct1}%
                     </span>
                   </div>
 
                   <div className="p-6 sm:p-8 bg-[#0d0e12]">
                     <div className="flex items-end justify-between gap-4">
                       <div>
-                        <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#f4f2ec]">
+                        <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#f4f2ec]">
                           {activeDebate.movie1_title}
                         </h3>
                         <p className="mt-1 font-mono text-xs text-[#989aa3]">
                           {(activeDebate.movie1_votes || 0).toLocaleString()} votes
                         </p>
                       </div>
-                      <span className="font-display text-3xl font-extrabold text-[#e6323a]">
+                      <span className="font-display text-3xl font-bold text-[#e6323a]">
                         {pct1}%
                       </span>
                     </div>
@@ -303,7 +289,6 @@ export default function DebatesPage() {
                   </div>
                 </div>
 
-                {/* Contender 2 */}
                 <div
                   onMouseEnter={() => setHoveredSide('right')}
                   className="relative flex flex-col justify-between bg-black"
@@ -320,23 +305,23 @@ export default function DebatesPage() {
                           : 'grayscale-0 brightness-100 blur-0'
                       }`}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/30 to-transparent" />
-                    <span className="absolute top-4 right-4 px-2.5 py-1 bg-[#f4f2ec] font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#060608]">
-                      SIDE B / {pct2}%
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/25 to-transparent" />
+                    <span className="absolute top-4 right-4 px-2.5 py-1 bg-[#f4f2ec] font-mono text-xs font-semibold text-[#060608]">
+                      {pct2}%
                     </span>
                   </div>
 
                   <div className="p-6 sm:p-8 bg-[#0d0e12]">
                     <div className="flex items-end justify-between gap-4">
                       <div>
-                        <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#f4f2ec]">
+                        <h3 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#f4f2ec]">
                           {activeDebate.movie2_title}
                         </h3>
                         <p className="mt-1 font-mono text-xs text-[#989aa3]">
                           {(activeDebate.movie2_votes || 0).toLocaleString()} votes
                         </p>
                       </div>
-                      <span className="font-display text-3xl font-extrabold text-[#f4f2ec]">
+                      <span className="font-display text-3xl font-bold text-[#f4f2ec]">
                         {pct2}%
                       </span>
                     </div>
@@ -361,13 +346,11 @@ export default function DebatesPage() {
                   </div>
                 </div>
 
-                {/* Center VS Emblem */}
-                <div className="pointer-events-none hidden md:flex absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-[#060608] border border-white/25 items-center justify-center font-display text-sm font-extrabold tracking-widest text-[#f4f2ec] shadow-[0_0_40px_rgba(0,0,0,0.95)]">
+                <div className="pointer-events-none hidden md:flex absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-14 h-14 rounded-full bg-[#060608] border border-white/25 items-center justify-center font-display text-sm font-bold tracking-widest text-[#f4f2ec]">
                   VS
                 </div>
               </div>
 
-              {/* Animated Split Tension Beam */}
               <div className="h-2.5 w-full bg-[#14161c] flex overflow-hidden">
                 <motion.div
                   animate={{ width: `${pct1}%` }}
@@ -383,23 +366,19 @@ export default function DebatesPage() {
             </section>
           )}
 
-          {/* Screening Room Discourse Ledger */}
           <section className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-10">
             <div className="lg:col-span-5">
               <div className="bg-[#0d0e12] border border-[#22242d] p-6 sm:p-7">
-                <span className="hz-eyebrow inline-flex items-center gap-2 mb-2">
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  STATE YOUR CASE
-                </span>
-                <h3 className="font-display text-2xl font-bold text-[#f4f2ec]">
-                  Add To The Ledger
+                <span className="hz-eyebrow block mb-2">Join the Discussion</span>
+                <h3 className="font-display text-2xl font-bold uppercase text-[#f4f2ec]">
+                  Add Your Take
                 </h3>
 
-                <form onSubmit={handlePostComment} className="mt-6 space-y-4">
+                <form onSubmit={handlePostComment} className="mt-5 space-y-4">
                   <div>
                     <label
                       htmlFor="debate-author"
-                      className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                      className="block text-xs font-medium text-[#989aa3] mb-1.5"
                     >
                       Your Name
                     </label>
@@ -408,14 +387,14 @@ export default function DebatesPage() {
                       type="text"
                       value={authorName}
                       onChange={(e) => setAuthorName(e.target.value)}
-                      placeholder="Critic or Cinephile name"
+                      placeholder="Your name"
                       className="hz-input"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="debate-comment"
-                      className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                      className="block text-xs font-medium text-[#989aa3] mb-1.5"
                     >
                       Your Argument
                     </label>
@@ -424,7 +403,7 @@ export default function DebatesPage() {
                       rows={4}
                       value={commentText}
                       onChange={(e) => setCommentText(e.target.value)}
-                      placeholder="Which film wins on craft, atmosphere, and lasting impact?"
+                      placeholder="Which film holds up better and why?"
                       required
                       className="hz-input resize-none"
                     />
@@ -434,11 +413,10 @@ export default function DebatesPage() {
                     disabled={posting}
                     className="hz-btn-scarlet w-full disabled:opacity-60"
                   >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>{posting ? 'Publishing...' : 'Post Argument'}</span>
+                    {posting ? 'Posting...' : 'Post Argument'}
                   </button>
                   {commentStatus && (
-                    <p role="status" className="font-mono text-xs text-[#f4f2ec]">
+                    <p role="status" className="text-xs text-[#f4f2ec]">
                       {commentStatus}
                     </p>
                   )}
@@ -448,37 +426,37 @@ export default function DebatesPage() {
 
             <div className="lg:col-span-7">
               <div className="flex items-center justify-between pb-4 border-b border-[#22242d] mb-6">
-                <h3 className="font-display text-2xl font-bold text-[#f4f2ec]">
-                  Screening Room Arguments
+                <h3 className="font-display text-2xl font-bold uppercase text-[#f4f2ec]">
+                  Arguments
                 </h3>
                 <span className="font-mono text-xs text-[#616470]">
-                  {comments.length} {comments.length === 1 ? 'ENTRY' : 'ENTRIES'}
+                  {comments.length} {comments.length === 1 ? 'entry' : 'entries'}
                 </span>
               </div>
 
               {comments.length === 0 ? (
                 <div className="p-10 bg-[#0d0e12] border border-[#22242d] text-center text-sm text-[#989aa3]">
-                  No arguments recorded for this matchup yet. Be the first voice on the ledger.
+                  No arguments posted yet.
                 </div>
               ) : (
                 <div className="space-y-4">
                   {comments.map((c) => (
                     <article
                       key={c.id}
-                      className="p-5 sm:p-6 bg-[#0d0e12] border border-[#22242d] hover:border-[#343746] transition-colors"
+                      className="p-5 sm:p-6 bg-[#0d0e12] border border-[#22242d]"
                     >
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#e6323a]">
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
+                        <span className="text-xs font-semibold uppercase tracking-[0.08em] text-[#e6323a]">
                           {c.user_name}
                         </span>
-                        <span className="font-mono text-[10px] text-[#616470]">
+                        <span className="text-xs text-[#616470]">
                           {c.created_at
                             ? new Date(c.created_at).toLocaleDateString('en-US', {
                                 month: 'short',
                                 day: 'numeric',
                                 year: 'numeric',
                               })
-                            : 'Archived'}
+                            : ''}
                         </span>
                       </div>
                       <p className="text-sm sm:text-base text-[#d6d3cb] leading-relaxed">

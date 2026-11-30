@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { motion, useScroll, useSpring } from 'framer-motion'
-import { ArrowLeft } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
@@ -56,38 +55,34 @@ export default function BlogDetailPage() {
       <SEOHead title={post.title} description={post.description || post.title} />
       <Header />
 
-      {/* Live Crimson Scroll Progress Rail */}
       <motion.div
         style={{ scaleX: progressX }}
-        className="fixed top-16 sm:top-[74px] inset-x-0 h-[3px] bg-[#e6323a] origin-left z-40"
+        className="fixed top-16 sm:top-[72px] inset-x-0 h-[3px] bg-[#e6323a] origin-left z-40"
       />
 
-      {/* Atmospheric Dark Header Banner */}
-      <div className="bg-[#060608] text-[#f4f2ec] pt-24 pb-14 border-b border-[#22242d]">
+      <div className="bg-[#060608] text-[#f4f2ec] pt-24 pb-12 border-b border-[#22242d]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#989aa3] hover:text-[#f4f2ec] mb-8"
+            className="inline-block text-xs font-semibold uppercase tracking-[0.12em] text-[#989aa3] hover:text-[#f4f2ec] mb-6"
           >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Cinema Journal</span>
+            Back to Journal
           </Link>
 
-          <span className="hz-eyebrow block mb-3">
-            ESSAY / {post.read_time || '6 min read'} / BY {post.author_name || 'HighZone Editorial'}
+          <span className="hz-eyebrow block mb-2.5">
+            {post.read_time || '6 min read'} · {post.author_name || 'HighZone Editorial'}
           </span>
-          <h1 className="font-display text-3xl sm:text-5xl font-extrabold text-[#f4f2ec] leading-[1.06] tracking-tight">
+          <h1 className="font-display text-3xl sm:text-5xl font-bold text-[#f4f2ec] leading-[1.08]">
             {post.title}
           </h1>
           {post.description && (
-            <p className="mt-5 font-serif italic text-xl sm:text-2xl text-[#d6d3cb] leading-snug">
+            <p className="mt-4 font-serif italic text-xl sm:text-2xl text-[#d6d3cb] leading-snug">
               {post.description}
             </p>
           )}
         </div>
       </div>
 
-      {/* Silver-Halide Print Reading Body */}
       <main className="py-12 sm:py-16">
         <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-10">
           <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#0a0a0d] border border-[#0a0a0d]/15 shadow-xl mb-12">
@@ -107,7 +102,7 @@ export default function BlogDetailPage() {
                 key={idx}
                 className={
                   idx === 0
-                    ? 'first-letter:float-left first-letter:font-display first-letter:text-5xl first-letter:font-extrabold first-letter:leading-none first-letter:mr-3 first-letter:mt-1 first-letter:text-[#e6323a]'
+                    ? 'first-letter:float-left first-letter:font-display first-letter:text-5xl first-letter:font-bold first-letter:leading-none first-letter:mr-3 first-letter:mt-1 first-letter:text-[#e6323a]'
                     : ''
                 }
               >
@@ -116,12 +111,10 @@ export default function BlogDetailPage() {
             ))}
           </div>
 
-          <div className="max-w-3xl mx-auto mt-14 pt-8 border-t border-[#0a0a0d]/20 flex flex-wrap items-center justify-between gap-4">
-            <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#5a5c66]">
-              PRINTED BY HIGHZONE CINEMA ARCHIVE
-            </span>
+          <div className="max-w-3xl mx-auto mt-14 pt-8 border-t border-[#0a0a0d]/20 flex items-center justify-between gap-4">
+            <span className="text-xs text-[#5a5c66]">HighZone Journal</span>
             <Link href="/blog" className="hz-btn-ink">
-              More Print Essays
+              More Essays
             </Link>
           </div>
         </article>

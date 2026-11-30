@@ -1,6 +1,5 @@
 import React from 'react'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import SEOHead from '../components/ui/SEOHead'
@@ -18,12 +17,11 @@ const SMPTE_BARS = [
 export default function NotFoundPage() {
   return (
     <div className="min-h-screen bg-[#060608] text-[#f4f2ec] flex flex-col">
-      <SEOHead title="Frame Missing" />
+      <SEOHead title="Page Not Found" />
       <Header />
 
       <main className="flex-1 flex items-center justify-center px-4 pt-24 pb-20">
         <div className="max-w-lg w-full bg-[#0d0e12] border border-[#22242d] overflow-hidden text-center">
-          {/* Authentic SMPTE Broadcast Test Bars */}
           <div className="grid grid-cols-7 h-4">
             {SMPTE_BARS.map((color) => (
               <div key={color} style={{ backgroundColor: color }} />
@@ -31,18 +29,16 @@ export default function NotFoundPage() {
           </div>
 
           <div className="p-10 sm:p-12">
-            <span className="hz-eyebrow block mb-3">REEL UNTHREADED / FRAME 404</span>
-            <h1 className="font-display text-5xl sm:text-6xl font-extrabold text-[#f4f2ec] tracking-tight">
+            <span className="hz-eyebrow block mb-2">Error 404</span>
+            <h1 className="font-display text-5xl font-bold uppercase text-[#f4f2ec]">
               Missing Print
             </h1>
-            <p className="mt-4 text-sm sm:text-base text-[#989aa3] leading-relaxed">
-              The cinema reel you requested is not in our projection booth. Return to the main
-              archive to select another title.
+            <p className="mt-4 text-sm text-[#989aa3] leading-relaxed">
+              The page you requested could not be found.
             </p>
             <div className="mt-8 flex justify-center">
               <Link href="/" className="hz-btn-scarlet">
-                <ArrowLeft className="w-4 h-4" />
-                <span>Return to Projection Room</span>
+                Return Home
               </Link>
             </div>
           </div>

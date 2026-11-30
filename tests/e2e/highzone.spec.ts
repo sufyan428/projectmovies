@@ -104,9 +104,9 @@ test.describe('HighZone Full-Site Behavioral & Cinema UI E2E Verification', () =
     await page.goto('/top-movies')
     await assertAllImagesLoaded(page, 'Top Films')
 
-    // Switch to Projection Index view and back to Gallery
+    // Switch to Index view and back to Gallery
     await page.getByRole('button', { name: 'Index' }).click()
-    await expect(page.getByText(/ARCHIVE PRINT/i)).toBeVisible()
+    await expect(page.locator('main a[href^="/top-movies/"]').first()).toBeVisible()
     await page.getByRole('button', { name: 'Gallery' }).click()
 
     // Search filter
@@ -122,7 +122,7 @@ test.describe('HighZone Full-Site Behavioral & Cinema UI E2E Verification', () =
     await assertAllImagesLoaded(page, 'Top Movie Detail')
 
     // Detail trailer modal
-    await page.getByRole('button', { name: /Watch Official Trailer/i }).click()
+    await page.getByRole('button', { name: /Watch Trailer/i }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.getByRole('button', { name: 'Close video modal' }).click()
 
@@ -219,12 +219,12 @@ test.describe('HighZone Full-Site Behavioral & Cinema UI E2E Verification', () =
     await expect(page.getByRole('status')).toContainText(/published|recorded/i, { timeout: 8000 })
 
     // -----------------------------------------------------------------------
-    // 10. AUTH (VIP SCREENING PASS): Sign In / Sign Up Toggle
+    // 10. AUTH: Sign In / Sign Up Toggle
     // -----------------------------------------------------------------------
     await page.goto('/auth')
     await expect(page.getByRole('heading', { name: 'Welcome Back' })).toBeVisible()
     await page.getByRole('button', { name: 'Sign Up' }).click()
-    await expect(page.getByRole('heading', { name: 'Issue Screening Pass' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Create Account' })).toBeVisible()
     await expect(page.locator('#auth-name')).toBeVisible()
 
     expect(pageErrors, `Uncaught page errors: ${pageErrors.join(' | ')}`).toEqual([])

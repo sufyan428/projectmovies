@@ -1,14 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowUpRight, LayoutGrid, List, Search, Star } from 'lucide-react'
+import { Search, Star } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
 import SEOHead from '../../components/ui/SEOHead'
 import TiltCinemaCard from '../../components/cinema/TiltCinemaCard'
 import KineticTitle from '../../components/cinema/KineticTitle'
-import LiveTimecode from '../../components/cinema/LiveTimecode'
 import { supabase, type TopMovie } from '../../lib/supabase'
 import { SEED_TOP_MOVIES } from '../../lib/seedData'
 
@@ -69,14 +68,13 @@ export default function TopMoviesPage() {
     <div className="min-h-screen bg-[#060608] text-[#f4f2ec]">
       <SEOHead
         title="Top Films"
-        description="Curated weekly archive of essential cinema ranked by visual craft, direction, and cultural permanence."
+        description="Essential cinema curated by craft, direction, and lasting impact."
       />
       <Header />
 
       <main className="relative pt-24 pb-24 overflow-hidden">
-        {/* Atmospheric Blurred B&W Cinema Backdrop synced to hovered film */}
         {activeAmbient && (
-          <div className="pointer-events-none absolute top-0 inset-x-0 h-[560px] overflow-hidden opacity-35">
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-[520px] overflow-hidden opacity-35">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`top-ambient-${activeAmbient.id}`}
@@ -100,73 +98,61 @@ export default function TopMoviesPage() {
         )}
 
         <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
-          {/* Masthead */}
-          <div className="pt-6 pb-10 border-b border-white/10">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-              <span className="hz-eyebrow">CURATED ARCHIVE / REEL 01</span>
-              <LiveTimecode prefix="CATALOG" />
+          <div className="pt-6 pb-8 border-b border-white/10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div>
+              <span className="hz-eyebrow block mb-2">Curated Archive</span>
+              <KineticTitle
+                as="h1"
+                className="font-display text-4xl sm:text-5xl font-bold uppercase text-[#f4f2ec]"
+              >
+                Top <span className="font-serif italic font-normal normal-case text-[#d6d3cb]">Films</span>
+              </KineticTitle>
+              <p className="mt-2.5 text-sm text-[#989aa3] max-w-lg">
+                Essential films selected for directing craft, visual storytelling, and lasting impact.
+              </p>
             </div>
 
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-              <div>
-                <KineticTitle
-                  as="h1"
-                  className="font-display text-4xl sm:text-6xl font-extrabold text-[#f4f2ec] tracking-tight"
-                >
-                  Top <span className="font-serif italic font-normal text-[#d6d3cb]">Films</span>
-                </KineticTitle>
-                <p className="mt-3 text-sm sm:text-base text-[#989aa3] max-w-xl">
-                  Essential cinema selected for directing authority, visual permanence, and sound
-                  architecture. Switch between 3D Gallery Wall and Projection Index.
-                </p>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+              <div className="relative flex-1 sm:w-72">
+                <Search className="w-4 h-4 text-[#616470] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search films..."
+                  aria-label="Search top films"
+                  className="hz-input pl-10"
+                />
               </div>
 
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
-                <div className="relative flex-1 sm:w-72">
-                  <Search className="w-4 h-4 text-[#616470] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search title, director, or genre..."
-                    aria-label="Search top films"
-                    className="hz-input pl-10"
-                  />
-                </div>
-
-                {/* Dual View Toggle */}
-                <div className="inline-flex border border-[#22242d] bg-[#0d0e12] p-1 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('gallery')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
-                      viewMode === 'gallery'
-                        ? 'bg-[#e6323a] text-white'
-                        : 'text-[#989aa3] hover:text-[#f4f2ec]'
-                    }`}
-                  >
-                    <LayoutGrid className="w-3.5 h-3.5" />
-                    <span>Gallery</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('index')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors ${
-                      viewMode === 'index'
-                        ? 'bg-[#e6323a] text-white'
-                        : 'text-[#989aa3] hover:text-[#f4f2ec]'
-                    }`}
-                  >
-                    <List className="w-3.5 h-3.5" />
-                    <span>Index</span>
-                  </button>
-                </div>
+              <div className="inline-flex border border-[#22242d] bg-[#0d0e12] p-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('gallery')}
+                  className={`px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] transition-colors ${
+                    viewMode === 'gallery'
+                      ? 'bg-[#e6323a] text-white'
+                      : 'text-[#989aa3] hover:text-[#f4f2ec]'
+                  }`}
+                >
+                  Gallery
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('index')}
+                  className={`px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.08em] transition-colors ${
+                    viewMode === 'index'
+                      ? 'bg-[#e6323a] text-white'
+                      : 'text-[#989aa3] hover:text-[#f4f2ec]'
+                  }`}
+                >
+                  Index
+                </button>
               </div>
             </div>
           </div>
 
-          {/* Animated Genre Filter Strip */}
-          <div className="py-6 flex items-center gap-2 overflow-x-auto scrollbar-none">
+          <div className="py-5 flex items-center gap-2 overflow-x-auto scrollbar-none">
             {genres.map((genre) => {
               const active = selectedGenre === genre
               return (
@@ -174,10 +160,10 @@ export default function TopMoviesPage() {
                   key={genre}
                   type="button"
                   onClick={() => setSelectedGenre(genre)}
-                  className={`relative px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] border transition-colors shrink-0 ${
+                  className={`relative px-3.5 py-2 text-xs font-medium uppercase tracking-[0.08em] border transition-colors shrink-0 ${
                     active
                       ? 'border-[#e6323a] text-white'
-                      : 'border-[#22242d] bg-[#0d0e12] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#343746]'
+                      : 'border-[#22242d] bg-[#0d0e12] text-[#989aa3] hover:text-[#f4f2ec]'
                   }`}
                 >
                   {active && (
@@ -191,16 +177,15 @@ export default function TopMoviesPage() {
                 </button>
               )
             })}
-            <span className="ml-auto font-mono text-[11px] text-[#616470] shrink-0 pl-4">
-              {filtered.length} {filtered.length === 1 ? 'PRINT' : 'PRINTS'}
+            <span className="ml-auto font-mono text-xs text-[#616470] shrink-0 pl-4">
+              {filtered.length} {filtered.length === 1 ? 'film' : 'films'}
             </span>
           </div>
 
-          {/* Results */}
           {filtered.length === 0 ? (
             <div className="mt-8 p-14 border border-[#22242d] bg-[#0d0e12] text-center">
-              <p className="font-display text-2xl font-bold text-[#f4f2ec]">
-                No films match this filter.
+              <p className="font-display text-2xl font-semibold uppercase text-[#f4f2ec]">
+                No films found
               </p>
               <button
                 type="button"
@@ -234,27 +219,25 @@ export default function TopMoviesPage() {
                             idx % 2 === 1 ? 'hz-silver-pull' : 'transition-transform duration-700'
                           }`}
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#060608]/85 via-transparent to-transparent opacity-70 group-hover:opacity-35 transition-opacity" />
-                        <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-[#060608]/85 border border-white/15 font-mono text-[10px] tracking-[0.14em] text-[#f4f2ec]">
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#060608]/80 via-transparent to-transparent opacity-70 group-hover:opacity-35 transition-opacity" />
+                        <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-[#0b0c0f] font-mono text-[11px] text-[#f4f2ec]">
                           #{String(idx + 1).padStart(2, '0')}
                         </span>
-                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#060608]/85 border border-white/15 inline-flex items-center gap-1 font-mono text-[10px] text-[#f4f2ec]">
+                        <span className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#0b0c0f] inline-flex items-center gap-1 font-mono text-[11px] text-[#f4f2ec]">
                           <Star className="w-3 h-3 fill-[#e6323a] text-[#e6323a]" />
                           {Number(movie.rating || 9.0).toFixed(1)}
                         </span>
                       </div>
 
                       <div className="pt-3.5 pb-1 px-1">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#616470] truncate">
-                          {movie.genre || 'Cinema'} / {movie.release_year || 2024}
+                        <p className="text-[11px] text-[#616470] truncate">
+                          {movie.release_year || 2024} · {movie.genre || 'Cinema'}
                         </p>
-                        <h2 className="mt-1 font-display text-lg font-bold text-[#f4f2ec] group-hover:text-[#e6323a] transition-colors truncate">
+                        <h2 className="mt-1 font-display text-lg font-semibold uppercase text-[#f4f2ec] group-hover:text-[#e6323a] transition-colors truncate">
                           {movie.title}
                         </h2>
                         {movie.director && (
-                          <p className="mt-0.5 text-xs text-[#989aa3] truncate">
-                            Dir. {movie.director}
-                          </p>
+                          <p className="mt-0.5 text-xs text-[#989aa3] truncate">{movie.director}</p>
                         )}
                       </div>
                     </div>
@@ -263,7 +246,6 @@ export default function TopMoviesPage() {
               ))}
             </div>
           ) : (
-            /* Awwwards Interactive Projection Index View */
             <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7 divide-y divide-[#22242d] border-y border-[#22242d]">
                 {filtered.map((movie, idx) => {
@@ -275,34 +257,31 @@ export default function TopMoviesPage() {
                       onMouseEnter={() => setHoveredMovie(movie)}
                       onFocus={() => setHoveredMovie(movie)}
                       className={`group flex items-center justify-between gap-4 py-4 px-4 transition-colors ${
-                        active ? 'bg-white/[0.04]' : 'hover:bg-white/[0.02]'
+                        active ? 'bg-[#121318]' : 'hover:bg-[#0e0f14]'
                       }`}
                     >
                       <div className="flex items-center gap-4 min-w-0">
                         <span
-                          className={`font-mono text-xs w-8 shrink-0 ${
+                          className={`font-mono text-xs w-7 shrink-0 ${
                             active ? 'text-[#e6323a]' : 'text-[#616470]'
                           }`}
                         >
                           {String(idx + 1).padStart(2, '0')}
                         </span>
                         <div className="min-w-0">
-                          <h2 className="font-display text-xl font-bold text-[#f4f2ec] group-hover:text-[#e6323a] transition-colors truncate">
+                          <h2 className="font-display text-xl font-semibold uppercase text-[#f4f2ec] group-hover:text-[#e6323a] transition-colors truncate">
                             {movie.title}
                           </h2>
-                          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#616470] truncate mt-0.5">
-                            {movie.director ? `${movie.director} / ` : ''}
-                            {movie.genre || 'Cinema'} / {movie.release_year || 2024}
+                          <p className="text-xs text-[#616470] truncate mt-0.5">
+                            {movie.director ? `${movie.director} · ` : ''}
+                            {movie.release_year || 2024}
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-4 shrink-0">
-                        <span className="inline-flex items-center gap-1 font-mono text-xs text-[#f4f2ec]">
-                          <Star className="w-3.5 h-3.5 fill-[#e6323a] text-[#e6323a]" />
-                          {Number(movie.rating || 9.0).toFixed(1)}
-                        </span>
-                        <ArrowUpRight className="w-4 h-4 text-[#989aa3] group-hover:text-[#f4f2ec]" />
-                      </div>
+                      <span className="inline-flex items-center gap-1 font-mono text-xs text-[#f4f2ec] shrink-0">
+                        <Star className="w-3.5 h-3.5 fill-[#e6323a] text-[#e6323a]" />
+                        {Number(movie.rating || 9.0).toFixed(1)}
+                      </span>
                     </Link>
                   )
                 })}
@@ -324,10 +303,10 @@ export default function TopMoviesPage() {
                       />
                     </div>
                     <div className="mt-4">
-                      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e6323a]">
-                        ARCHIVE PRINT / {activeAmbient.release_year || 2024}
+                      <span className="text-xs font-semibold uppercase tracking-[0.1em] text-[#e6323a]">
+                        {activeAmbient.release_year || 2024} · {activeAmbient.genre || 'Cinema'}
                       </span>
-                      <h3 className="mt-1 font-display text-2xl font-bold text-[#f4f2ec]">
+                      <h3 className="mt-1 font-display text-2xl font-bold uppercase text-[#f4f2ec]">
                         {activeAmbient.title}
                       </h3>
                       <p className="mt-2 text-sm text-[#989aa3] leading-relaxed">

@@ -1,14 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
-import { ArrowLeft, Calendar, Clock, Play, Star } from 'lucide-react'
+import { Play, Star } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
 import VideoModal from '../../components/ui/VideoModal'
 import SEOHead from '../../components/ui/SEOHead'
 import TiltCinemaCard from '../../components/cinema/TiltCinemaCard'
-import LiveTimecode from '../../components/cinema/LiveTimecode'
 import { supabase, type UnderratedMovie } from '../../lib/supabase'
 import { SEED_UNDERRATED_MOVIES } from '../../lib/seedData'
 
@@ -87,15 +86,13 @@ export default function UnderratedMovieDetailPage() {
           </div>
 
           <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-16">
-            <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
+            <div className="mb-8">
               <Link
                 href="/underrated-movies"
-                className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#989aa3] hover:text-[#f4f2ec] transition-colors"
+                className="text-xs font-semibold uppercase tracking-[0.12em] text-[#989aa3] hover:text-[#f4f2ec] transition-colors"
               >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Back to Underground Vault</span>
+                Back to Hidden Gems
               </Link>
-              <LiveTimecode prefix="VAULT PRINT" />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -117,10 +114,8 @@ export default function UnderratedMovieDetailPage() {
               </div>
 
               <div className="lg:col-span-8">
-                <span className="hz-eyebrow block mb-3">
-                  UNDERGROUND VAULT / {movie.genre || 'CINEMA'}
-                </span>
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-[#f4f2ec] leading-[1.02] tracking-tight">
+                <span className="hz-eyebrow block mb-3">{movie.genre || 'Hidden Gem'}</span>
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase text-[#f4f2ec] leading-[1.03]">
                   {movie.title}
                 </h1>
                 {movie.director && (
@@ -129,21 +124,13 @@ export default function UnderratedMovieDetailPage() {
                   </p>
                 )}
 
-                <div className="mt-6 flex flex-wrap items-center gap-6 py-4 border-y border-white/10 font-mono text-xs text-[#f4f2ec]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Star className="w-3.5 h-3.5 fill-[#e6323a] text-[#e6323a]" />
-                    {Number(movie.rating || 8.5).toFixed(1)} / 10
+                <div className="mt-6 flex flex-wrap items-center gap-6 py-4 border-y border-white/10 text-sm text-[#f4f2ec]">
+                  <span className="inline-flex items-center gap-1.5 font-mono">
+                    <Star className="w-4 h-4 fill-[#e6323a] text-[#e6323a]" />
+                    {Number(movie.rating || 8.5).toFixed(1)}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-[#989aa3]">
-                    <Calendar className="w-3.5 h-3.5" />
-                    {movie.release_year || 2024}
-                  </span>
-                  {movie.runtime && (
-                    <span className="inline-flex items-center gap-1.5 text-[#989aa3]">
-                      <Clock className="w-3.5 h-3.5" />
-                      {movie.runtime}
-                    </span>
-                  )}
+                  <span className="text-[#989aa3]">{movie.release_year || 2024}</span>
+                  {movie.runtime && <span className="text-[#989aa3]">{movie.runtime}</span>}
                 </div>
 
                 <p className="mt-7 text-base sm:text-lg text-[#d6d3cb] leading-relaxed max-w-2xl">
@@ -151,9 +138,9 @@ export default function UnderratedMovieDetailPage() {
                 </p>
 
                 {movie.why_underrated && (
-                  <div className="mt-8 p-6 bg-[#0d0e12]/90 border-l-2 border-[#e6323a] border-y border-r border-[#22242d] max-w-2xl">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#e6323a] block mb-2">
-                      CURATOR ARCHIVE NOTE / WHY IT DESERVES A REWATCH
+                  <div className="mt-8 p-6 bg-[#0d0e12] border-l-2 border-[#e6323a] border-y border-r border-[#22242d] max-w-2xl">
+                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#e6323a] block mb-2">
+                      Why It Deserves a Watch
                     </span>
                     <p className="text-sm sm:text-base text-[#f4f2ec] leading-relaxed">
                       {movie.why_underrated}
@@ -161,19 +148,19 @@ export default function UnderratedMovieDetailPage() {
                   </div>
                 )}
 
-                <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <div className="mt-8 flex flex-wrap items-center gap-3">
                   {movie.trailer_url && (
                     <button
                       type="button"
                       onClick={() => setTrailerOpen(true)}
                       className="hz-btn-scarlet"
                     >
-                      <Play className="w-4 h-4 fill-current" />
-                      <span>Watch Official Trailer</span>
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      <span>Watch Trailer</span>
                     </button>
                   )}
                   <Link href="/submit" className="hz-btn-ghost">
-                    Recommend Another Gem
+                    Recommend a Film
                   </Link>
                 </div>
               </div>
@@ -183,9 +170,8 @@ export default function UnderratedMovieDetailPage() {
 
         {related.length > 0 && (
           <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-16">
-            <span className="hz-eyebrow block mb-2">MORE FROM THE VAULT</span>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#f4f2ec] mb-8">
-              Continue Exploring
+            <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase text-[#f4f2ec] mb-8">
+              More Hidden Gems
             </h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {related.map((item) => (
@@ -200,12 +186,10 @@ export default function UnderratedMovieDetailPage() {
                         className="object-cover hz-blur-pull group-hover:scale-105"
                       />
                     </div>
-                    <h3 className="mt-3 px-1 font-display text-base font-bold text-[#f4f2ec] group-hover:text-[#e6323a] transition-colors truncate">
+                    <h3 className="mt-3 px-1 font-display text-base font-semibold uppercase text-[#f4f2ec] group-hover:text-[#e6323a] transition-colors truncate">
                       {item.title}
                     </h3>
-                    <p className="px-1 font-mono text-[10px] text-[#616470]">
-                      {item.release_year || 2024}
-                    </p>
+                    <p className="px-1 text-xs text-[#616470]">{item.release_year || 2024}</p>
                   </div>
                 </Link>
               ))}
@@ -220,7 +204,7 @@ export default function UnderratedMovieDetailPage() {
         isOpen={trailerOpen}
         onClose={() => setTrailerOpen(false)}
         videoUrl={movie.trailer_url || ''}
-        title={`${movie.title} | Official Trailer`}
+        title={movie.title}
       />
     </div>
   )
