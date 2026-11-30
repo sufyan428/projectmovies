@@ -82,12 +82,12 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
         {/* Top Projection Telemetry Strip */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-8 border-b border-white/10">
           <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-2 px-2.5 py-1 bg-[#e6323a]/15 border border-[#e6323a]/40 font-mono text-[10px] uppercase tracking-[0.2em] text-[#f4f2ec]">
+            <span className="inline-flex items-center gap-2 px-3 py-1 bg-[#14151a] border border-[#2e313d] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#f4f2ec]">
               <span className="w-1.5 h-1.5 rounded-full bg-[#e6323a] animate-pulse" />
               NOW PROJECTING / REEL {String(activeIndex + 1).padStart(2, '0')} OF{' '}
               {String(total).padStart(2, '0')}
             </span>
-            <span className="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.2em] text-[#989aa3]">
+            <span className="hidden sm:inline text-[11px] font-medium uppercase tracking-[0.12em] text-[#989aa3]">
               35MM ANAMORPHIC 2.39:1
             </span>
           </div>
@@ -109,7 +109,7 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                   FEATURED ARCHIVE SELECTION / NO. {String(activeIndex + 1).padStart(2, '0')}
                 </p>
 
-                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl xl:text-[4.25rem] font-extrabold text-[#f4f2ec] leading-[0.98] tracking-tight">
+                <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold uppercase text-[#f4f2ec] leading-[1.02] tracking-[0.01em]">
                   {current.title}
                 </h1>
 
@@ -188,7 +188,7 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                     </motion.div>
                   </AnimatePresence>
 
-                  {/* Center Trailer Quick-Play Trigger */}
+                  {/* Center Trailer Quick-Play Trigger (Solid Matte, Zero Glassmorphism) */}
                   {current.trailer_url && (
                     <button
                       type="button"
@@ -196,7 +196,7 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                       aria-label={`Play ${current.title} trailer`}
                       className="absolute inset-0 flex items-center justify-center bg-black/15 hover:bg-black/35 transition-colors group/play"
                     >
-                      <span className="w-16 h-16 rounded-full border border-white/60 bg-[#060608]/75 backdrop-blur-md flex items-center justify-center text-[#f4f2ec] group-hover/play:scale-110 group-hover/play:bg-[#e6323a] group-hover/play:border-[#e6323a] transition-all duration-300">
+                      <span className="w-16 h-16 rounded-full border-2 border-[#f4f2ec] bg-[#0b0c0f] flex items-center justify-center text-[#f4f2ec] group-hover/play:scale-110 group-hover/play:bg-[#e6323a] group-hover/play:border-[#e6323a] transition-all duration-300">
                         <Play className="w-6 h-6 fill-current ml-0.5" />
                       </span>
                     </button>
@@ -229,8 +229,8 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
                   aria-label={`Show slide ${idx + 1}: ${slide.title}`}
                   className={`group relative flex items-center gap-3 pr-3.5 pl-1.5 py-1.5 border transition-all duration-300 shrink-0 ${
                     active
-                      ? 'border-[#f4f2ec]/60 bg-[#14161c]'
-                      : 'border-[#22242d] bg-[#0a0b0e]/80 hover:border-[#343746]'
+                      ? 'border-[#f4f2ec] bg-[#161820]'
+                      : 'border-[#22242d] bg-[#0e0f14] hover:border-[#343746]'
                   }`}
                 >
                   {active && (
@@ -273,13 +273,13 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
             })}
           </div>
 
-          {/* Tactile Shutter Prev / Next Controls */}
+          {/* Tactile Solid Shutter Prev / Next Controls */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={goPrev}
               aria-label="Previous featured film"
-              className="w-10 h-10 flex items-center justify-center border border-[#22242d] bg-[#0d0e12]/90 text-[#f4f2ec] hover:border-[#e6323a] hover:bg-[#e6323a] transition-colors"
+              className="w-10 h-10 flex items-center justify-center border border-[#2c2f3a] bg-[#14151a] text-[#f4f2ec] hover:border-[#e6323a] hover:bg-[#e6323a] transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -287,7 +287,7 @@ export default function HeroCarousel({ slides }: HeroCarouselProps) {
               type="button"
               onClick={goNext}
               aria-label="Next featured film"
-              className="w-10 h-10 flex items-center justify-center border border-[#22242d] bg-[#0d0e12]/90 text-[#f4f2ec] hover:border-[#e6323a] hover:bg-[#e6323a] transition-colors"
+              className="w-10 h-10 flex items-center justify-center border border-[#2c2f3a] bg-[#14151a] text-[#f4f2ec] hover:border-[#e6323a] hover:bg-[#e6323a] transition-colors"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

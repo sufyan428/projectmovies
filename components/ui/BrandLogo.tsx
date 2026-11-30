@@ -38,13 +38,13 @@ export default function BrandLogo({
       {!compact && (
         <div className="flex flex-col leading-none">
           <span
-            className="font-display text-base sm:text-[17px] font-extrabold tracking-[0.14em] uppercase"
+            className="font-display text-lg sm:text-[19px] font-bold tracking-[0.12em] uppercase"
             style={{ color: primary }}
           >
             HIGHZONE
           </span>
           <span
-            className="font-mono text-[9px] tracking-[0.26em] uppercase mt-1"
+            className="text-[9px] font-semibold tracking-[0.22em] uppercase mt-0.5"
             style={{ color: muted }}
           >
             35MM ARCHIVE

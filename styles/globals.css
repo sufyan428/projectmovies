@@ -14,7 +14,7 @@
   --muted: #989aa3;
   --ash: #616470;
   --scarlet: #e6323a;
-  --scarlet-hover: #f24850;
+  --scarlet-hover: #c9232b;
   --lens: #9cc2ff;
 }
 
@@ -29,11 +29,24 @@ html {
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   background-color: var(--bg);
   color: var(--ink);
   min-height: 100vh;
   overflow-x: hidden;
+}
+
+/* Crisp tabular numerals for metadata labels instead of coding monospace */
+.font-mono {
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+/* Refine Oswald display typography proportions across headings */
+.font-display {
+  font-family: 'Oswald', 'DM Sans', system-ui, sans-serif;
+  letter-spacing: 0.015em;
 }
 
 @layer components {
@@ -63,91 +76,91 @@ body {
     border-color: var(--border-strong);
   }
 
-  /* Primary Cinema Scarlet Action */
+  /* Primary Solid Cinema Scarlet Button (Zero Glassmorphism) */
   .hz-btn-scarlet {
     position: relative;
-    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.55rem;
+    gap: 0.5rem;
     background-color: var(--scarlet);
-    color: #f4f2ec;
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 500;
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
+    color: #ffffff;
+    border: 1px solid var(--scarlet);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
-    padding: 0.8rem 1.45rem;
+    padding: 0.78rem 1.4rem;
     border-radius: 2px;
-    transition: background-color 0.25s ease, transform 0.2s ease, box-shadow 0.3s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
   }
 
   .hz-btn-scarlet:hover {
     background-color: var(--scarlet-hover);
-    box-shadow: 0 0 32px rgba(230, 50, 58, 0.32);
+    border-color: var(--scarlet-hover);
   }
 
   .hz-btn-scarlet:active {
     transform: scale(0.98);
   }
 
-  /* High-Contrast Silver Screen Button */
+  /* High-Contrast Solid Silver Screen Button (Zero Glassmorphism) */
   .hz-btn-silver {
     position: relative;
-    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.55rem;
+    gap: 0.5rem;
     background-color: var(--ink);
     color: #060608;
-    font-family: 'JetBrains Mono', monospace;
+    border: 1px solid var(--ink);
+    font-family: 'DM Sans', system-ui, sans-serif;
     font-weight: 600;
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
+    font-size: 0.78rem;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
-    padding: 0.8rem 1.45rem;
+    padding: 0.78rem 1.4rem;
     border-radius: 2px;
-    transition: background-color 0.25s ease, color 0.25s ease, transform 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
   }
 
   .hz-btn-silver:hover {
     background-color: #ffffff;
-    box-shadow: 0 0 28px rgba(156, 194, 255, 0.22);
+    border-color: #ffffff;
   }
 
   .hz-btn-silver:active {
     transform: scale(0.98);
   }
 
-  /* Ghost Optical Frame Button */
+  /* Solid Matte Charcoal Secondary Button (Zero Glassmorphism) */
   .hz-btn-ghost {
     position: relative;
-    overflow: hidden;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.55rem;
-    background-color: rgba(255, 255, 255, 0.02);
+    gap: 0.5rem;
+    background-color: #14151a;
     color: var(--ink);
-    border: 1px solid var(--border-strong);
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 500;
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
+    border: 1px solid #343746;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
-    padding: 0.8rem 1.45rem;
+    padding: 0.78rem 1.4rem;
     border-radius: 2px;
-    transition: border-color 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
   }
 
   .hz-btn-ghost:hover {
-    border-color: rgba(244, 242, 236, 0.7);
-    background-color: rgba(244, 242, 236, 0.06);
+    background-color: #1e2029;
+    border-color: var(--ink);
+    color: #ffffff;
   }
 
-  /* Print-Band Dark Button */
+  /* Print-Band Solid Ink Button */
   .hz-btn-ink {
     display: inline-flex;
     align-items: center;
@@ -155,31 +168,33 @@ body {
     gap: 0.5rem;
     background-color: var(--paper-ink);
     color: var(--paper);
-    font-family: 'JetBrains Mono', monospace;
-    font-weight: 500;
-    font-size: 0.72rem;
-    letter-spacing: 0.14em;
+    border: 1px solid var(--paper-ink);
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
-    padding: 0.8rem 1.45rem;
+    padding: 0.78rem 1.4rem;
     border-radius: 2px;
-    transition: background-color 0.2s ease, transform 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
   }
 
   .hz-btn-ink:hover {
     background-color: var(--scarlet);
+    border-color: var(--scarlet);
     color: #ffffff;
   }
 
   .hz-input,
   .input-field {
     width: 100%;
-    background-color: rgba(13, 14, 18, 0.9);
+    background-color: #0d0e12;
     color: var(--ink);
     border: 1px solid var(--border);
     border-radius: 2px;
     padding: 0.78rem 1rem;
     font-size: 0.875rem;
-    transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    transition: border-color 0.2s ease;
   }
 
   .hz-input::placeholder,
@@ -190,26 +205,21 @@ body {
   .hz-input:focus,
   .input-field:focus {
     outline: none;
-    border-color: rgba(244, 242, 236, 0.55);
-    box-shadow: 0 0 0 1px rgba(156, 194, 255, 0.16);
+    border-color: #f4f2ec;
   }
 
   .hz-eyebrow {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.6875rem;
-    letter-spacing: 0.18em;
+    font-family: 'DM Sans', system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--scarlet);
   }
 
   .hz-divider {
     height: 1px;
-    background: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0.04) 0%,
-      rgba(255, 255, 255, 0.16) 50%,
-      rgba(255, 255, 255, 0.04) 100%
-    );
+    background-color: var(--border);
   }
 
   /* Silver-Gelatin B&W -> Technicolor Optical Focus Pull */
@@ -292,20 +302,6 @@ body {
 }
 
 /* Anamorphic Panavision Horizontal Flare Sweep */
-@keyframes flareSweep {
-  0% {
-    transform: translateX(-120%) skewX(-18deg);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: translateX(220%) skewX(-18deg);
-    opacity: 0;
-  }
-}
-
 .hz-anamorphic-streak {
   background: linear-gradient(
     90deg,

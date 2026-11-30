@@ -88,7 +88,7 @@ export default function VideoModal({ isOpen, onClose, videoUrl, title }: VideoMo
                   type="button"
                   onClick={onClose}
                   aria-label="Close video modal"
-                  className="p-2 border border-[#22242d] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#e6323a] hover:bg-[#e6323a]/10 transition-colors"
+                  className="p-2 bg-[#14151a] border border-[#2c2f3a] text-[#f4f2ec] hover:border-[#e6323a] hover:bg-[#e6323a] hover:text-white transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>

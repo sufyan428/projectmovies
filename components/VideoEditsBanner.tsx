@@ -89,7 +89,7 @@ export default function VideoEditsBanner({ edits }: VideoEditsBannerProps) {
                   </span>
                 )}
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="w-13 h-13 p-3.5 rounded-full border border-white/50 bg-[#060608]/75 backdrop-blur-sm text-[#f4f2ec] group-hover:bg-[#e6323a] group-hover:border-[#e6323a] group-hover:scale-110 transition-all duration-300">
+                  <span className="w-12 h-12 rounded-full border-2 border-[#f4f2ec] bg-[#0b0c0f] flex items-center justify-center text-[#f4f2ec] group-hover:bg-[#e6323a] group-hover:border-[#e6323a] group-hover:scale-110 transition-all duration-300">
                     <Play className="w-4 h-4 fill-current ml-0.5" />
                   </span>
                 </div>

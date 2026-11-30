@@ -46,8 +46,8 @@ export default function Header() {
     <header
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-[#060608]/88 backdrop-blur-xl border-b border-[#22242d]'
-          : 'bg-gradient-to-b from-[#060608]/92 via-[#060608]/55 to-transparent border-b border-transparent'
+          ? 'bg-[#060608] border-b border-[#22242d]'
+          : 'bg-gradient-to-b from-[#060608]/95 via-[#060608]/65 to-transparent border-b border-transparent'
       }`}
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-[74px] flex items-center justify-between gap-4">
@@ -93,14 +93,14 @@ export default function Header() {
             onClick={replayIntro}
             title="Replay 35mm Projector Intro"
             aria-label="Replay 35mm Projector Intro"
-            className="w-9 h-9 flex items-center justify-center border border-[#22242d] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#f4f2ec]/40 transition-colors"
+            className="w-9 h-9 flex items-center justify-center bg-[#14151a] border border-[#2c2f3a] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#f4f2ec] transition-colors"
           >
             <Film className="w-3.5 h-3.5" />
           </button>
 
           <Link
             href="/submit"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] border border-[#e6323a]/60 bg-[#e6323a]/10 text-[#f4f2ec] font-mono text-[11px] uppercase tracking-[0.14em] hover:bg-[#e6323a] transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] border border-[#e6323a] bg-[#e6323a] text-white text-xs font-semibold uppercase tracking-[0.09em] hover:bg-[#c9232b] hover:border-[#c9232b] transition-colors"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Submit</span>
@@ -108,7 +108,7 @@ export default function Header() {
 
           {user ? (
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#0d0e12] border border-[#22242d] text-xs text-[#f4f2ec] font-mono">
+              <span className="inline-flex items-center gap-1.5 px-3 py-2 bg-[#14151a] border border-[#2c2f3a] text-xs text-[#f4f2ec] font-medium">
                 <User className="w-3.5 h-3.5 text-[#e6323a]" />
                 {user.user_metadata?.name || user.email?.split('@')[0] || 'Member'}
               </span>
@@ -117,7 +117,7 @@ export default function Header() {
                 onClick={() => logout()}
                 title="Sign out"
                 aria-label="Sign out"
-                className="p-2 border border-[#22242d] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#343746] transition-colors"
+                className="p-2 bg-[#14151a] border border-[#2c2f3a] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#f4f2ec] transition-colors"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -125,7 +125,7 @@ export default function Header() {
           ) : (
             <Link
               href="/auth"
-              className="px-4 py-2 rounded-[2px] bg-[#f4f2ec] text-[#060608] font-mono text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-white transition-colors"
+              className="px-4 py-2 rounded-[2px] bg-[#f4f2ec] text-[#060608] text-xs font-semibold uppercase tracking-[0.09em] hover:bg-white transition-colors"
             >
               Sign In
             </Link>
@@ -137,7 +137,7 @@ export default function Header() {
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="lg:hidden p-2 border border-[#22242d] bg-[#0d0e12]/80 text-[#f4f2ec]"
+          className="lg:hidden p-2 border border-[#2c2f3a] bg-[#14151a] text-[#f4f2ec]"
         >
           {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -151,7 +151,7 @@ export default function Header() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:hidden overflow-hidden bg-[#060608]/98 backdrop-blur-xl border-b border-[#22242d]"
+            className="lg:hidden overflow-hidden bg-[#060608] border-b border-[#22242d]"
           >
             <div className="px-4 py-5 space-y-1">
               {NAV_LINKS.map((item) => {
