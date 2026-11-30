@@ -1,144 +1,139 @@
-import { useState, useEffect, useCallback } from 'react'
-import {
-  supabase,
-  Debate,
-  DebateComment,
-  getFallbackDebates,
-  getFallbackDebateComments,
-} from '../../lib/supabase'
+import React, { useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import { Check, Flame, MessageSquare, Send } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
-import SEOHead from '../../components/ui/SEOHead'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
-import { FiCheck, FiSend, FiMessageSquare } from 'react-icons/fi'
+import SEOHead from '../../components/ui/SEOHead'
+import KineticTitle from '../../components/cinema/KineticTitle'
+import LiveTimecode from '../../components/cinema/LiveTimecode'
 import { useAuth } from '../../contexts/AuthContext'
+import { supabase, type Debate, type DebateComment } from '../../lib/supabase'
+import { SEED_DEBATES, SEED_DEBATE_COMMENTS } from '../../lib/seedData'
 
 export default function DebatesPage() {
   const { user } = useAuth()
-  const [debates, setDebates] = useState<Debate[]>(getFallbackDebates())
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [comments, setComments] = useState<DebateComment[]>([])
-  const [newComment, setNewComment] = useState('')
-  const [authorInput, setAuthorInput] = useState('')
+  const [debates, setDebates] = useState<Debate[]>(SEED_DEBATES)
+  const [selectedId, setSelectedId] = useState<string>(SEED_DEBATES[0].id)
+  const [comments, setComments] = useState<DebateComment[]>(SEED_DEBATE_COMMENTS)
   const [votedMap, setVotedMap] = useState<Record<string, 'movie1' | 'movie2'>>({})
   const [voting, setVoting] = useState(false)
-  const [posting, setPosting] = useState(false)
+  const [hoveredSide, setHoveredSide] = useState<'none' | 'left' | 'right'>('none')
 
-  const activeDebate = debates[activeIndex] || debates[0] || null
+  const [authorName, setAuthorName] = useState('')
+  const [commentText, setCommentText] = useState('')
+  const [posting, setPosting] = useState(false)
+  const [commentStatus, setCommentStatus] = useState('')
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem('highzone_debate_votes')
       if (saved) setVotedMap(JSON.parse(saved))
     } catch {
-      // ignore
+      // ignore storage errors
     }
   }, [])
 
   useEffect(() => {
-    const fetchDebates = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('debates')
-          .select('*')
-          .eq('is_active', true)
-          .order('created_at', { ascending: false })
-        if (!error && data && data.length > 0) {
+    let active = true
+    supabase
+      .from('debates')
+      .select('*')
+      .eq('is_active', true)
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (active && data?.length) {
           setDebates(data)
+          setSelectedId(data[0].id)
         }
-      } catch {
-        // Fallback already set
-      }
-    }
-    fetchDebates()
-  }, [])
-
-  const fetchComments = useCallback(async (debateId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from('debate_comments')
-        .select('*')
-        .eq('debate_id', debateId)
-        .eq('is_visible', true)
-        .order('created_at', { ascending: false })
-      if (!error && data) {
-        setComments(data)
-      } else {
-        setComments(getFallbackDebateComments(debateId))
-      }
-    } catch {
-      setComments(getFallbackDebateComments(debateId))
+      })
+    return () => {
+      active = false
     }
   }, [])
 
   useEffect(() => {
-    if (activeDebate?.id) {
-      fetchComments(activeDebate.id)
+    if (!selectedId) return
+    let active = true
+    supabase
+      .from('debate_comments')
+      .select('*')
+      .eq('debate_id', selectedId)
+      .eq('is_visible', true)
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (!active) return
+        if (data?.length) {
+          setComments(data)
+        } else {
+          setComments(SEED_DEBATE_COMMENTS.filter((c) => c.debate_id === selectedId))
+        }
+      })
+    return () => {
+      active = false
     }
-  }, [activeDebate?.id, fetchComments])
+  }, [selectedId])
+
+  const activeDebate = debates.find((d) => d.id === selectedId) || debates[0]
+  const currentVote = activeDebate ? votedMap[activeDebate.id] : undefined
+
+  const totalVotes = (activeDebate?.movie1_votes || 0) + (activeDebate?.movie2_votes || 0)
+  const pct1 = totalVotes
+    ? Math.round(((activeDebate?.movie1_votes || 0) / totalVotes) * 100)
+    : 50
+  const pct2 = 100 - pct1
 
   const handleVote = async (side: 'movie1' | 'movie2') => {
-    if (!activeDebate || voting) return
-    if (votedMap[activeDebate.id]) return
-
+    if (!activeDebate || currentVote || voting) return
     setVoting(true)
-    const nextVoted = { ...votedMap, [activeDebate.id]: side }
-    setVotedMap(nextVoted)
+
+    const updatedDebates = debates.map((d) =>
+      d.id === activeDebate.id
+        ? {
+            ...d,
+            movie1_votes: side === 'movie1' ? (d.movie1_votes || 0) + 1 : d.movie1_votes || 0,
+            movie2_votes: side === 'movie2' ? (d.movie2_votes || 0) + 1 : d.movie2_votes || 0,
+          }
+        : d
+    )
+    setDebates(updatedDebates)
+
+    const nextMap = { ...votedMap, [activeDebate.id]: side }
+    setVotedMap(nextMap)
     try {
-      localStorage.setItem('highzone_debate_votes', JSON.stringify(nextVoted))
+      localStorage.setItem('highzone_debate_votes', JSON.stringify(nextMap))
     } catch {
-      // ignore
+      // ignore storage errors
     }
 
-    // Optimistic increment
-    setDebates((prev) =>
-      prev.map((d) =>
-        d.id === activeDebate.id
-          ? {
-              ...d,
-              movie1_votes: (d.movie1_votes || 0) + (side === 'movie1' ? 1 : 0),
-              movie2_votes: (d.movie2_votes || 0) + (side === 'movie2' ? 1 : 0),
-            }
-          : d
-      )
-    )
-
     try {
-      const { data, error } = await supabase.rpc('vote_debate', {
+      const { data } = await supabase.rpc('vote_debate', {
         p_debate_id: activeDebate.id,
         p_side: side,
       })
-      if (!error && Array.isArray(data) && data[0]) {
-        setDebates((prev) =>
-          prev.map((d) =>
-            d.id === activeDebate.id
-              ? {
-                  ...d,
-                  movie1_votes: data[0].movie1_votes,
-                  movie2_votes: data[0].movie2_votes,
-                }
-              : d
-          )
-        )
+      if (data && data.id) {
+        setDebates((prev) => prev.map((d) => (d.id === data.id ? { ...d, ...data } : d)))
       }
     } catch {
-      // Keep optimistic count
+      // optimistic UI retained
     } finally {
       setVoting(false)
     }
   }
 
-  const handleAddComment = async (e: React.FormEvent) => {
+  const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!activeDebate || !newComment.trim() || posting) return
+    const cleanText = commentText.trim()
+    const cleanName =
+      authorName.trim() || user?.user_metadata?.name || user?.email?.split('@')[0] || 'Cinephile'
+
+    if (!cleanText || !activeDebate) {
+      setCommentStatus('Write your take before posting.')
+      return
+    }
 
     setPosting(true)
-    const cleanText = newComment.trim()
-    const cleanAuthor =
-      authorInput.trim() ||
-      user?.user_metadata?.full_name ||
-      user?.email?.split('@')[0] ||
-      'Film Reader'
+    setCommentStatus('')
 
     try {
       const { data, error } = await supabase
@@ -147,286 +142,355 @@ export default function DebatesPage() {
           {
             debate_id: activeDebate.id,
             comment_text: cleanText,
-            user_name: cleanAuthor,
+            user_name: cleanName,
+            user_id: user?.id || null,
             is_visible: true,
           },
         ])
         .select()
         .single()
 
-      if (!error && data) {
+      if (error) throw error
+
+      if (data) {
         setComments((prev) => [data, ...prev])
-      } else {
-        setComments((prev) => [
-          {
-            id: `local-${Date.now()}`,
-            debate_id: activeDebate.id,
-            comment_text: cleanText,
-            user_name: cleanAuthor,
-            is_visible: true,
-            created_at: new Date().toISOString(),
-          },
-          ...prev,
-        ])
       }
-      setNewComment('')
+      setCommentText('')
+      setCommentStatus('Your argument has been added to the screening ledger.')
     } catch {
-      setComments((prev) => [
-        {
-          id: `local-${Date.now()}`,
-          debate_id: activeDebate.id,
-          comment_text: cleanText,
-          user_name: cleanAuthor,
-          is_visible: true,
-          created_at: new Date().toISOString(),
-        },
-        ...prev,
-      ])
-      setNewComment('')
+      setCommentStatus('Could not post right now. Please try again.')
     } finally {
       setPosting(false)
     }
   }
 
-  const v1 = activeDebate?.movie1_votes || 0
-  const v2 = activeDebate?.movie2_votes || 0
-  const total = v1 + v2
-  const p1 = total > 0 ? Math.round((v1 / total) * 100) : 50
-  const p2 = 100 - p1
-  const currentVote = activeDebate ? votedMap[activeDebate.id] : undefined
-
   return (
-    <div className="min-h-screen bg-[#09090b] text-[#f5f2eb]">
+    <div className="min-h-screen bg-[#060608] text-[#f4f2ec]">
       <SEOHead
-        title="Debate Arena | HighZone Cinema Archive"
-        description="Vote on cinema rivalries and defend your favorite filmmakers in the HighZone Debate Arena."
+        title="Cinema Debates"
+        description="Split-screen cinema arena: cast persistent votes and defend your pick in community film matchups."
       />
       <Header />
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="border-b border-[#24242b] pb-10 mb-10">
-          <span className="hz-eyebrow">Community Verdict</span>
-          <h1 className="font-serif text-4xl sm:text-6xl font-bold text-[#f5f2eb] mt-2">
-            Debate Arena
-          </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#a3a099] max-w-2xl leading-relaxed">
-            Head-to-head cinema matchups with live community tallies and reader arguments.
-          </p>
+      <main className="pt-24 pb-24">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          {/* Masthead */}
+          <div className="pt-6 pb-8 border-b border-white/10">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <span className="hz-eyebrow inline-flex items-center gap-2">
+                <Flame className="w-3.5 h-3.5" />
+                VERSUS ARENA / LIVE COMMUNITY BALLOT
+              </span>
+              <LiveTimecode prefix="ARENA" />
+            </div>
 
-          {/* Debate Switcher */}
-          {debates.length > 1 && (
-            <div className="mt-8 flex flex-wrap gap-2">
-              {debates.map((d, idx) => (
+            <KineticTitle
+              as="h1"
+              className="font-display text-4xl sm:text-6xl font-extrabold text-[#f4f2ec] tracking-tight"
+            >
+              Cinema{' '}
+              <span className="font-serif italic font-normal text-[#d6d3cb]">Debates</span>
+            </KineticTitle>
+            <p className="mt-3 text-sm sm:text-base text-[#989aa3] max-w-2xl">
+              Two iconic films enter one split screen. Cast a live ballot and defend your stance in
+              the screening room ledger below.
+            </p>
+          </div>
+
+          {/* 35mm Matchup Switcher Strip */}
+          <div className="py-6 flex items-center gap-2.5 overflow-x-auto scrollbar-none">
+            {debates.map((d, idx) => {
+              const active = d.id === activeDebate?.id
+              return (
                 <button
                   key={d.id}
                   type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  data-testid={`debate-tab-${idx}`}
-                  className={`px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.08em] border transition-colors ${
-                    idx === activeIndex
-                      ? 'bg-[#d4a253] text-[#09090b] border-[#d4a253] font-semibold'
-                      : 'bg-[#111114] text-[#a3a099] border-[#24242b] hover:border-[#363640] hover:text-[#f5f2eb]'
+                  onClick={() => setSelectedId(d.id)}
+                  className={`relative px-4 py-2.5 border text-left transition-colors shrink-0 ${
+                    active
+                      ? 'border-[#e6323a] bg-[#14161c] text-[#f4f2ec]'
+                      : 'border-[#22242d] bg-[#0d0e12] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#343746]'
                   }`}
                 >
-                  0{idx + 1} · {d.movie1_title} vs {d.movie2_title}
+                  {active && (
+                    <motion.span
+                      layoutId="activeDebateTab"
+                      className="absolute top-0 inset-x-0 h-[2px] bg-[#e6323a]"
+                    />
+                  )}
+                  <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-[#e6323a]">
+                    MATCHUP 0{idx + 1}
+                  </span>
+                  <span className="block font-display text-xs sm:text-sm font-bold mt-0.5">
+                    {d.movie1_title} vs {d.movie2_title}
+                  </span>
                 </button>
-              ))}
-            </div>
+              )
+            })}
+          </div>
+
+          {/* Monumental Split-Screen Cinema Clash */}
+          {activeDebate && (
+            <section className="mt-2 bg-[#0d0e12] border border-[#22242d] overflow-hidden">
+              <div className="px-6 py-6 border-b border-[#22242d] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#f4f2ec]">
+                  {activeDebate.debate_topic}
+                </h2>
+                <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#989aa3] shrink-0">
+                  {totalVotes.toLocaleString()} TOTAL VOTES
+                </span>
+              </div>
+
+              <div
+                className="relative grid grid-cols-1 md:grid-cols-2"
+                onMouseLeave={() => setHoveredSide('none')}
+              >
+                {/* Contender 1 */}
+                <div
+                  onMouseEnter={() => setHoveredSide('left')}
+                  className="relative flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#22242d] bg-black"
+                >
+                  <div className="relative aspect-[16/11] w-full overflow-hidden">
+                    <ImageWithFallback
+                      src={activeDebate.movie1_image}
+                      alt={activeDebate.movie1_title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className={`object-cover transition-all duration-700 ${
+                        hoveredSide === 'right'
+                          ? 'grayscale contrast-125 brightness-75 blur-[2px]'
+                          : 'grayscale-0 brightness-100 blur-0'
+                      }`}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/30 to-transparent" />
+                    <span className="absolute top-4 left-4 px-2.5 py-1 bg-[#e6323a] font-mono text-[10px] uppercase tracking-[0.2em] text-white">
+                      SIDE A / {pct1}%
+                    </span>
+                  </div>
+
+                  <div className="p-6 sm:p-8 bg-[#0d0e12]">
+                    <div className="flex items-end justify-between gap-4">
+                      <div>
+                        <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#f4f2ec]">
+                          {activeDebate.movie1_title}
+                        </h3>
+                        <p className="mt-1 font-mono text-xs text-[#989aa3]">
+                          {(activeDebate.movie1_votes || 0).toLocaleString()} votes
+                        </p>
+                      </div>
+                      <span className="font-display text-3xl font-extrabold text-[#e6323a]">
+                        {pct1}%
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={Boolean(currentVote) || voting}
+                      onClick={() => handleVote('movie1')}
+                      className={`mt-6 w-full ${
+                        currentVote === 'movie1' ? 'hz-btn-scarlet' : 'hz-btn-ghost'
+                      } disabled:opacity-80`}
+                    >
+                      {currentVote === 'movie1' ? (
+                        <>
+                          <Check className="w-4 h-4" />
+                          <span>Voted for {activeDebate.movie1_title}</span>
+                        </>
+                      ) : (
+                        <span>Vote {activeDebate.movie1_title}</span>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Contender 2 */}
+                <div
+                  onMouseEnter={() => setHoveredSide('right')}
+                  className="relative flex flex-col justify-between bg-black"
+                >
+                  <div className="relative aspect-[16/11] w-full overflow-hidden">
+                    <ImageWithFallback
+                      src={activeDebate.movie2_image}
+                      alt={activeDebate.movie2_title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className={`object-cover transition-all duration-700 ${
+                        hoveredSide === 'left'
+                          ? 'grayscale contrast-125 brightness-75 blur-[2px]'
+                          : 'grayscale-0 brightness-100 blur-0'
+                      }`}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#060608] via-[#060608]/30 to-transparent" />
+                    <span className="absolute top-4 right-4 px-2.5 py-1 bg-[#f4f2ec] font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#060608]">
+                      SIDE B / {pct2}%
+                    </span>
+                  </div>
+
+                  <div className="p-6 sm:p-8 bg-[#0d0e12]">
+                    <div className="flex items-end justify-between gap-4">
+                      <div>
+                        <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-[#f4f2ec]">
+                          {activeDebate.movie2_title}
+                        </h3>
+                        <p className="mt-1 font-mono text-xs text-[#989aa3]">
+                          {(activeDebate.movie2_votes || 0).toLocaleString()} votes
+                        </p>
+                      </div>
+                      <span className="font-display text-3xl font-extrabold text-[#f4f2ec]">
+                        {pct2}%
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={Boolean(currentVote) || voting}
+                      onClick={() => handleVote('movie2')}
+                      className={`mt-6 w-full ${
+                        currentVote === 'movie2' ? 'hz-btn-silver' : 'hz-btn-ghost'
+                      } disabled:opacity-80`}
+                    >
+                      {currentVote === 'movie2' ? (
+                        <>
+                          <Check className="w-4 h-4" />
+                          <span>Voted for {activeDebate.movie2_title}</span>
+                        </>
+                      ) : (
+                        <span>Vote {activeDebate.movie2_title}</span>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Center VS Emblem */}
+                <div className="pointer-events-none hidden md:flex absolute left-1/2 top-[34%] -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full bg-[#060608] border border-white/25 items-center justify-center font-display text-sm font-extrabold tracking-widest text-[#f4f2ec] shadow-[0_0_40px_rgba(0,0,0,0.95)]">
+                  VS
+                </div>
+              </div>
+
+              {/* Animated Split Tension Beam */}
+              <div className="h-2.5 w-full bg-[#14161c] flex overflow-hidden">
+                <motion.div
+                  animate={{ width: `${pct1}%` }}
+                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                  className="bg-[#e6323a]"
+                />
+                <motion.div
+                  animate={{ width: `${pct2}%` }}
+                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                  className="bg-[#f4f2ec]"
+                />
+              </div>
+            </section>
           )}
-        </div>
 
-        {activeDebate && (
-          <section className="hz-card p-6 sm:p-10 mb-12">
-            <div className="text-center max-w-3xl mx-auto mb-10">
-              <span className="hz-eyebrow">Matchup 0{activeIndex + 1}</span>
-              <h2
-                data-testid="active-debate-topic"
-                className="font-serif text-3xl sm:text-4xl font-bold text-[#f5f2eb] mt-2"
-              >
-                {activeDebate.debate_topic}
-              </h2>
-            </div>
+          {/* Screening Room Discourse Ledger */}
+          <section className="mt-14 grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div className="lg:col-span-5">
+              <div className="bg-[#0d0e12] border border-[#22242d] p-6 sm:p-7">
+                <span className="hz-eyebrow inline-flex items-center gap-2 mb-2">
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  STATE YOUR CASE
+                </span>
+                <h3 className="font-display text-2xl font-bold text-[#f4f2ec]">
+                  Add To The Ledger
+                </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Contender 1 */}
-              <div
-                className={`border p-5 sm:p-6 bg-[#17171c] flex flex-col sm:flex-row gap-5 items-center transition-colors ${
-                  currentVote === 'movie1' ? 'border-[#d4a253]' : 'border-[#24242b]'
-                }`}
-              >
-                <div className="relative w-28 sm:w-32 aspect-[2/3] shrink-0 overflow-hidden bg-black border border-[#24242b]">
-                  <ImageWithFallback
-                    src={activeDebate.movie1_image}
-                    alt={activeDebate.movie1_title}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div className="flex-1 text-center sm:text-left">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#d4a253]">
-                    Contender A
-                  </span>
-                  <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f2eb] mt-1">
-                    {activeDebate.movie1_title}
-                  </h3>
-                  <p
-                    data-testid="debate-votes-1"
-                    className="font-mono text-xs text-[#a3a099] mt-2"
-                  >
-                    {v1} votes ({p1}%)
-                  </p>
+                <form onSubmit={handlePostComment} className="mt-6 space-y-4">
+                  <div>
+                    <label
+                      htmlFor="debate-author"
+                      className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                    >
+                      Your Name
+                    </label>
+                    <input
+                      id="debate-author"
+                      type="text"
+                      value={authorName}
+                      onChange={(e) => setAuthorName(e.target.value)}
+                      placeholder="Critic or Cinephile name"
+                      className="hz-input"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="debate-comment"
+                      className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#989aa3] mb-1.5"
+                    >
+                      Your Argument
+                    </label>
+                    <textarea
+                      id="debate-comment"
+                      rows={4}
+                      value={commentText}
+                      onChange={(e) => setCommentText(e.target.value)}
+                      placeholder="Which film wins on craft, atmosphere, and lasting impact?"
+                      required
+                      className="hz-input resize-none"
+                    />
+                  </div>
                   <button
-                    type="button"
-                    onClick={() => handleVote('movie1')}
-                    disabled={!!currentVote || voting}
-                    data-testid="btn-vote-movie1"
-                    className={`mt-4 w-full sm:w-auto ${
-                      currentVote === 'movie1' ? 'hz-btn-gold' : 'hz-btn-ghost'
-                    } disabled:opacity-70`}
+                    type="submit"
+                    disabled={posting}
+                    className="hz-btn-scarlet w-full disabled:opacity-60"
                   >
-                    {currentVote === 'movie1' && <FiCheck className="w-4 h-4" />}
-                    <span>
-                      {currentVote === 'movie1'
-                        ? 'Voted'
-                        : currentVote
-                        ? 'Vote Recorded'
-                        : `Vote ${activeDebate.movie1_title}`}
-                    </span>
+                    <Send className="w-3.5 h-3.5" />
+                    <span>{posting ? 'Publishing...' : 'Post Argument'}</span>
                   </button>
-                </div>
-              </div>
-
-              {/* Contender 2 */}
-              <div
-                className={`border p-5 sm:p-6 bg-[#17171c] flex flex-col sm:flex-row gap-5 items-center transition-colors ${
-                  currentVote === 'movie2' ? 'border-[#d4a253]' : 'border-[#24242b]'
-                }`}
-              >
-                <div className="relative w-28 sm:w-32 aspect-[2/3] shrink-0 overflow-hidden bg-black border border-[#24242b]">
-                  <ImageWithFallback
-                    src={activeDebate.movie2_image}
-                    alt={activeDebate.movie2_title}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div className="flex-1 text-center sm:text-left">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#a3a099]">
-                    Contender B
-                  </span>
-                  <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f2eb] mt-1">
-                    {activeDebate.movie2_title}
-                  </h3>
-                  <p
-                    data-testid="debate-votes-2"
-                    className="font-mono text-xs text-[#a3a099] mt-2"
-                  >
-                    {v2} votes ({p2}%)
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => handleVote('movie2')}
-                    disabled={!!currentVote || voting}
-                    data-testid="btn-vote-movie2"
-                    className={`mt-4 w-full sm:w-auto ${
-                      currentVote === 'movie2' ? 'hz-btn-gold' : 'hz-btn-ghost'
-                    } disabled:opacity-70`}
-                  >
-                    {currentVote === 'movie2' && <FiCheck className="w-4 h-4" />}
-                    <span>
-                      {currentVote === 'movie2'
-                        ? 'Voted'
-                        : currentVote
-                        ? 'Vote Recorded'
-                        : `Vote ${activeDebate.movie2_title}`}
-                    </span>
-                  </button>
-                </div>
+                  {commentStatus && (
+                    <p role="status" className="font-mono text-xs text-[#f4f2ec]">
+                      {commentStatus}
+                    </p>
+                  )}
+                </form>
               </div>
             </div>
 
-            {/* Live Tally Bar */}
-            <div className="mt-8">
-              <div className="flex justify-between font-mono text-[11px] text-[#a3a099] mb-2">
-                <span>
-                  {activeDebate.movie1_title} · {p1}%
-                </span>
-                <span>{total} total votes</span>
-                <span>
-                  {p2}% · {activeDebate.movie2_title}
+            <div className="lg:col-span-7">
+              <div className="flex items-center justify-between pb-4 border-b border-[#22242d] mb-6">
+                <h3 className="font-display text-2xl font-bold text-[#f4f2ec]">
+                  Screening Room Arguments
+                </h3>
+                <span className="font-mono text-xs text-[#616470]">
+                  {comments.length} {comments.length === 1 ? 'ENTRY' : 'ENTRIES'}
                 </span>
               </div>
-              <div className="h-2 w-full bg-[#24242b] flex overflow-hidden">
-                <div className="h-full bg-[#d4a253] transition-all duration-300" style={{ width: `${p1}%` }} />
-                <div className="h-full bg-[#6e6b65] transition-all duration-300" style={{ width: `${p2}%` }} />
-              </div>
+
+              {comments.length === 0 ? (
+                <div className="p-10 bg-[#0d0e12] border border-[#22242d] text-center text-sm text-[#989aa3]">
+                  No arguments recorded for this matchup yet. Be the first voice on the ledger.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {comments.map((c) => (
+                    <article
+                      key={c.id}
+                      className="p-5 sm:p-6 bg-[#0d0e12] border border-[#22242d] hover:border-[#343746] transition-colors"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#e6323a]">
+                          {c.user_name}
+                        </span>
+                        <span className="font-mono text-[10px] text-[#616470]">
+                          {c.created_at
+                            ? new Date(c.created_at).toLocaleDateString('en-US', {
+                                month: 'short',
+                                day: 'numeric',
+                                year: 'numeric',
+                              })
+                            : 'Archived'}
+                        </span>
+                      </div>
+                      <p className="text-sm sm:text-base text-[#d6d3cb] leading-relaxed">
+                        {c.comment_text}
+                      </p>
+                    </article>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
-        )}
-
-        {/* Discussion Thread */}
-        <section className="hz-card p-6 sm:p-8">
-          <div className="flex items-center justify-between border-b border-[#24242b] pb-4 mb-6">
-            <h3 className="font-serif text-2xl font-bold text-[#f5f2eb] inline-flex items-center gap-2.5">
-              <FiMessageSquare className="w-5 h-5 text-[#d4a253]" />
-              <span>Reader Arguments</span>
-            </h3>
-            <span className="font-mono text-xs text-[#6e6b65]">{comments.length} comments</span>
-          </div>
-
-          <form onSubmit={handleAddComment} className="space-y-3 mb-8">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input
-                type="text"
-                value={authorInput}
-                onChange={(e) => setAuthorInput(e.target.value)}
-                placeholder="Your name (optional)"
-                aria-label="Your display name"
-                data-testid="debate-author-input"
-                className="hz-input"
-              />
-              <input
-                type="text"
-                required
-                value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
-                placeholder="Make your case for either film..."
-                aria-label="Your debate argument"
-                data-testid="debate-comment-input"
-                className="hz-input sm:col-span-2"
-              />
-            </div>
-            <div className="flex justify-end">
-              <button
-                type="submit"
-                disabled={posting || !newComment.trim()}
-                data-testid="btn-post-comment"
-                className="hz-btn-gold disabled:opacity-50"
-              >
-                <FiSend className="w-3.5 h-3.5" />
-                <span>{posting ? 'Posting...' : 'Post Argument'}</span>
-              </button>
-            </div>
-          </form>
-
-          <div data-testid="debate-comments-list" className="space-y-4">
-            {comments.length === 0 ? (
-              <p className="text-sm text-[#6e6b65] py-6 text-center">
-                No arguments posted yet. Be the first to weigh in.
-              </p>
-            ) : (
-              comments.map((c) => (
-                <article key={c.id} className="p-4 bg-[#17171c] border border-[#24242b]">
-                  <div className="flex items-center justify-between font-mono text-[11px] text-[#a3a099] mb-2">
-                    <span className="text-[#d4a253] font-semibold">{c.user_name}</span>
-                    <span>{new Date(c.created_at).toLocaleDateString()}</span>
-                  </div>
-                  <p className="text-sm text-[#e4e1d9] leading-relaxed">{c.comment_text}</p>
-                </article>
-              ))
-            )}
-          </div>
-        </section>
+        </div>
       </main>
 
       <Footer />

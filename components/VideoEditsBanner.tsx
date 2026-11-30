@@ -1,116 +1,131 @@
-import { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
-import { supabase, Edit, getFallbackEdits } from '../lib/supabase'
+import { ArrowUpRight, Play } from 'lucide-react'
+import type { Edit } from '../lib/supabase'
 import ImageWithFallback from './ui/ImageWithFallback'
 import VideoModal from './ui/VideoModal'
-import { FiPlay, FiArrowRight, FiClock } from 'react-icons/fi'
+import KineticTitle from './cinema/KineticTitle'
 
-export default function VideoEditsBanner() {
-  const [edits, setEdits] = useState<Edit[]>(getFallbackEdits().slice(0, 3))
-  const [activeVideo, setActiveVideo] = useState<Edit | null>(null)
+const FALLBACK_STILL = 'https://image.tmdb.org/t/p/w1280/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg'
 
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('edits')
-          .select('*')
-          .eq('is_published', true)
-          .order('created_at', { ascending: false })
-          .limit(3)
-        if (!error && data && data.length > 0) {
-          setEdits(data)
-        }
-      } catch {
-        // Fallback already populated
-      }
-    }
-    load()
-  }, [])
+interface VideoEditsBannerProps {
+  edits: Edit[]
+}
+
+export default function VideoEditsBanner({ edits }: VideoEditsBannerProps) {
+  const [activeEdit, setActiveEdit] = useState<Edit | null>(null)
+
+  if (!edits.length) return null
 
   return (
-    <section className="py-16 sm:py-20 border-b border-[#24242b]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+    <section className="relative py-24 sm:py-28 border-b border-[#22242d] bg-[#08090c]">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+        {/* Cutting Room Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#22242d]">
           <div>
-            <span className="hz-eyebrow">03 / Screening Room</span>
-            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#f5f2eb] mt-2">
-              Curated Montages &amp; Edits
-            </h2>
+            <span className="hz-eyebrow block mb-3">ACT IV / THE CUTTING ROOM</span>
+            <KineticTitle
+              as="h2"
+              className="font-display text-3xl sm:text-5xl font-extrabold text-[#f4f2ec] tracking-tight"
+            >
+              Widescreen <span className="font-serif italic font-normal text-[#d6d3cb]">Montages</span>
+            </KineticTitle>
           </div>
           <Link
             href="/edits"
-            className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-[0.12em] text-[#d4a253] hover:text-[#e4b86b] transition-colors"
+            className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-[#f4f2ec] hover:text-[#e6323a] transition-colors"
           >
-            <span>All Video Edits</span>
-            <FiArrowRight className="w-4 h-4" />
+            <span>Enter Full Editing Suite</span>
+            <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {edits.map((edit) => (
-            <button
+        {/* NLE Timeline Ruler Bar */}
+        <div className="mt-6 mb-8 px-4 py-2.5 bg-[#0d0e12] border border-[#22242d] flex items-center justify-between font-mono text-[10px] tracking-[0.18em] text-[#616470]">
+          <div className="flex items-center gap-6">
+            <span className="text-[#e6323a]">PLAYHEAD / 00:00:00</span>
+            <span className="hidden sm:inline">00:45:00</span>
+            <span className="hidden md:inline">01:30:00</span>
+            <span className="hidden lg:inline">02:15:00</span>
+          </div>
+          <div className="flex items-end gap-1 h-3.5" aria-hidden="true">
+            {[0.4, 0.9, 0.6, 1, 0.5, 0.85, 0.35, 0.75].map((h, i) => (
+              <span
+                key={i}
+                className="w-0.5 bg-[#e6323a] hz-wave-bar"
+                style={{ height: `${h * 100}%`, animationDelay: `${i * 0.11}s` }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Widescreen Monitors */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {edits.slice(0, 6).map((edit, idx) => (
+            <article
               key={edit.id}
-              type="button"
-              onClick={() => setActiveVideo(edit)}
-              className="group text-left hz-card overflow-hidden flex flex-col"
+              className="group bg-[#0d0e12] border border-[#22242d] hover:border-[#f4f2ec]/45 transition-all duration-300 flex flex-col"
             >
-              <div className="relative aspect-video w-full overflow-hidden bg-black">
+              <button
+                type="button"
+                onClick={() => setActiveEdit(edit)}
+                aria-label={`Play ${edit.title}`}
+                className="relative aspect-video w-full overflow-hidden bg-black text-left"
+              >
                 <ImageWithFallback
-                  src={edit.thumbnail_url || 'https://image.tmdb.org/t/p/w1280/fm6KqXpk3M2HVveHwCrBSSBaO0V.jpg'}
+                  src={edit.thumbnail_url || FALLBACK_STILL}
                   alt={edit.title}
                   fill
-                  className="object-cover group-hover:scale-[1.04] transition-transform duration-500 opacity-90 group-hover:opacity-100"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  className="object-cover hz-blur-pull group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#09090b]/80 via-transparent to-transparent" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="w-12 h-12 rounded-full border border-[#d4a253] bg-[#09090b]/75 group-hover:bg-[#d4a253] text-[#d4a253] group-hover:text-[#09090b] flex items-center justify-center transition-colors">
-                    <FiPlay className="w-5 h-5 ml-0.5 fill-current" />
-                  </span>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#060608]/85 via-[#060608]/20 to-transparent" />
+                <div className="absolute top-3 left-3 px-2 py-0.5 bg-[#060608]/85 border border-white/15 font-mono text-[10px] tracking-[0.16em] text-[#f4f2ec]">
+                  CUT {String(idx + 1).padStart(2, '0')}
                 </div>
                 {edit.duration && (
-                  <span className="absolute bottom-3 right-3 px-2 py-0.5 bg-[#09090b]/85 border border-[#24242b] font-mono text-[10px] text-[#f5f2eb] inline-flex items-center gap-1">
-                    <FiClock className="w-3 h-3 text-[#d4a253]" />
+                  <span className="absolute bottom-3 right-3 px-2 py-0.5 bg-[#060608]/85 border border-white/15 font-mono text-[10px] text-[#f4f2ec]">
                     {edit.duration}
                   </span>
                 )}
-              </div>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="w-13 h-13 p-3.5 rounded-full border border-white/50 bg-[#060608]/75 backdrop-blur-sm text-[#f4f2ec] group-hover:bg-[#e6323a] group-hover:border-[#e6323a] group-hover:scale-110 transition-all duration-300">
+                    <Play className="w-4 h-4 fill-current ml-0.5" />
+                  </span>
+                </div>
+              </button>
 
               <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
-                  {edit.movie_name && (
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#d4a253]">
-                      {edit.movie_name}
-                    </span>
-                  )}
-                  <h3 className="font-serif text-xl font-semibold text-[#f5f2eb] group-hover:text-[#d4a253] transition-colors mt-1 line-clamp-1">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#e6323a]">
+                    {edit.movie_name || 'Cinema Study'}
+                  </p>
+                  <h3 className="mt-1.5 font-display text-lg font-bold text-[#f4f2ec] group-hover:text-white transition-colors leading-snug">
                     {edit.title}
                   </h3>
-                  {edit.description && (
-                    <p className="mt-2 text-xs text-[#a3a099] leading-relaxed line-clamp-2">
-                      {edit.description}
-                    </p>
-                  )}
                 </div>
-                <div className="mt-4 pt-3 border-t border-[#24242b] flex items-center justify-between font-mono text-[11px] text-[#6e6b65]">
-                  <span>{edit.editor_name}</span>
-                  <span className="text-[#f5f2eb] group-hover:text-[#d4a253]">Play Reel</span>
+                <div className="mt-4 pt-3 border-t border-[#1e2029] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-[#989aa3]">
+                  <span>EDITED BY {edit.editor_name || 'HighZone Lab'}</span>
+                  <Link
+                    href={`/edits/${edit.id}`}
+                    className="text-[#f4f2ec] hover:text-[#e6323a] transition-colors inline-flex items-center gap-1"
+                  >
+                    <span>Notes</span>
+                    <ArrowUpRight className="w-3 h-3" />
+                  </Link>
                 </div>
               </div>
-            </button>
+            </article>
           ))}
         </div>
       </div>
 
-      {activeVideo && (
-        <VideoModal
-          isOpen={!!activeVideo}
-          onClose={() => setActiveVideo(null)}
-          videoUrl={activeVideo.video_url}
-          title={activeVideo.title}
-          editorName={activeVideo.editor_name}
-        />
-      )}
+      <VideoModal
+        isOpen={Boolean(activeEdit)}
+        onClose={() => setActiveEdit(null)}
+        videoUrl={activeEdit?.video_url || ''}
+        title={activeEdit ? `${activeEdit.title} | ${activeEdit.movie_name || 'Montage'}` : ''}
+      />
     </section>
   )
 }

@@ -1,99 +1,124 @@
 import React, { useEffect } from 'react'
-import { FiX } from 'react-icons/fi'
+import { motion, AnimatePresence } from 'framer-motion'
+import { X, ExternalLink } from 'lucide-react'
+import LiveTimecode from '../cinema/LiveTimecode'
 
 interface VideoModalProps {
   isOpen: boolean
   onClose: () => void
   videoUrl: string
   title?: string
-  editorName?: string
 }
 
-export default function VideoModal({
-  isOpen,
-  onClose,
-  videoUrl,
-  title,
-  editorName,
-}: VideoModalProps) {
+export function extractYouTubeId(url: string): string | null {
+  if (!url) return null
+  const match = url.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/
+  )
+  return match ? match[1] : null
+}
+
+export default function VideoModal({ isOpen, onClose, videoUrl, title }: VideoModalProps) {
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    if (!isOpen) return
+    const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-      window.addEventListener('keydown', handleKeyDown)
-    }
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', handleKey)
     return () => {
-      document.body.style.overflow = 'unset'
-      window.removeEventListener('keydown', handleKeyDown)
+      document.body.style.overflow = ''
+      window.removeEventListener('keydown', handleKey)
     }
   }, [isOpen, onClose])
 
-  if (!isOpen) return null
-
-  let embedSrc = videoUrl
-  if (videoUrl.includes('youtube.com/watch?v=')) {
-    const videoId = videoUrl.split('watch?v=')[1]?.split('&')[0]
-    embedSrc = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`
-  } else if (videoUrl.includes('youtu.be/')) {
-    const videoId = videoUrl.split('youtu.be/')[1]?.split('?')[0]
-    embedSrc = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`
-  } else if (videoUrl.includes('youtube.com/embed/') && !videoUrl.includes('autoplay=')) {
-    embedSrc = `${videoUrl}?autoplay=1&rel=0`
-  }
-
-  const isIframe = embedSrc.includes('youtube.com') || embedSrc.includes('vimeo.com')
+  const ytId = extractYouTubeId(videoUrl)
+  const embedSrc = ytId
+    ? `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`
+    : videoUrl
 
   return (
-    <div
-      data-testid="video-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 animate-fade"
-    >
-      <div
-        className="fixed inset-0 bg-black/90 backdrop-blur-sm"
-        onClick={onClose}
-      />
-      <div className="relative z-10 w-full max-w-5xl bg-[#111114] border border-[#2a2a33] rounded-sm shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#24242b]">
-          <div className="min-w-0 pr-4">
-            <span className="hz-eyebrow block text-[10px]">Screening Room</span>
-            <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#f5f2eb] truncate">
-              {title || 'Cinema Player'}
-            </h3>
-            {editorName && (
-              <p className="text-xs font-mono text-[#a3a099] mt-0.5">Curated by {editorName}</p>
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            data-testid="btn-close-video-modal"
-            aria-label="Close video player"
-            className="p-2 text-[#a3a099] hover:text-[#f5f2eb] border border-[#24242b] hover:border-[#d4a253] transition-colors"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={title || 'Cinema screening player'}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.25 }}
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-8 bg-[#030305]/95 backdrop-blur-xl"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+            className="relative w-full max-w-5xl bg-[#0a0b0e] border border-[#2a2d3a] shadow-[0_32px_100px_rgba(0,0,0,0.85)] overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
           >
-            <FiX className="w-5 h-5" />
-          </button>
-        </div>
-        <div className="relative aspect-video w-full bg-black">
-          {isIframe ? (
-            <iframe
-              src={embedSrc}
-              title={title || 'HighZone Screening Room'}
-              className="w-full h-full border-0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowFullScreen
-            />
-          ) : (
-            <video
-              src={videoUrl}
-              controls
-              autoPlay
-              className="w-full h-full object-contain"
-            />
-          )}
-        </div>
-      </div>
-    </div>
+            {/* Top Anamorphic Lens Bar */}
+            <div className="h-[2px] w-full hz-anamorphic-streak" />
+
+            {/* Screening Header */}
+            <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[#22242d] bg-[#07080a]">
+              <div className="min-w-0 flex items-center gap-4">
+                <LiveTimecode prefix="SCREENING" />
+                {title && (
+                  <h3 className="font-display text-sm sm:text-base font-bold text-[#f4f2ec] truncate">
+                    {title}
+                  </h3>
+                )}
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {videoUrl && (
+                  <a
+                    href={videoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#22242d] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#f4f2ec]/40 font-mono text-[10px] uppercase tracking-[0.14em] transition-colors"
+                  >
+                    <span>YouTube</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close video modal"
+                  className="p-2 border border-[#22242d] text-[#989aa3] hover:text-[#f4f2ec] hover:border-[#e6323a] hover:bg-[#e6323a]/10 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* 16:9 Theater Projection Screen */}
+            <div className="relative aspect-video w-full bg-black">
+              {embedSrc ? (
+                <iframe
+                  src={embedSrc}
+                  title={title || 'Cinema screening'}
+                  className="w-full h-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              ) : (
+                <div className="flex items-center justify-center h-full text-sm text-[#989aa3] font-mono">
+                  No trailer print is attached to this title.
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Sprocket Strip */}
+            <div className="h-4 bg-[#060608] border-t border-[#1c1e26] flex items-center px-4">
+              <div className="w-full h-1.5 hz-sprocket-rail opacity-60" />
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }

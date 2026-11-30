@@ -1,168 +1,198 @@
-import { useState, useEffect, useMemo } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { supabase, UnderratedMovie, getFallbackUnderratedMovies } from '../../lib/supabase'
+import { motion } from 'framer-motion'
+import { Search, Star } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
-import SEOHead from '../../components/ui/SEOHead'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
-import { FiSearch, FiStar } from 'react-icons/fi'
+import SEOHead from '../../components/ui/SEOHead'
+import TiltCinemaCard from '../../components/cinema/TiltCinemaCard'
+import KineticTitle from '../../components/cinema/KineticTitle'
+import LiveTimecode from '../../components/cinema/LiveTimecode'
+import { supabase, type UnderratedMovie } from '../../lib/supabase'
+import { SEED_UNDERRATED_MOVIES } from '../../lib/seedData'
 
 export default function UnderratedMoviesPage() {
-  const [movies, setMovies] = useState<UnderratedMovie[]>(getFallbackUnderratedMovies())
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState('')
+  const [movies, setMovies] = useState<UnderratedMovie[]>(SEED_UNDERRATED_MOVIES)
+  const [search, setSearch] = useState('')
   const [selectedGenre, setSelectedGenre] = useState('All')
 
   useEffect(() => {
-    const fetchMovies = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('underrated_movies')
-          .select('*')
-          .eq('is_published', true)
-          .order('rating', { ascending: false })
-        if (!error && data && data.length > 0) {
-          setMovies(data)
-        }
-      } catch {
-        // Fallback already set
-      } finally {
-        setLoading(false)
-      }
+    let active = true
+    supabase
+      .from('underrated_movies')
+      .select('*')
+      .eq('is_published', true)
+      .order('rating', { ascending: false })
+      .then(({ data }) => {
+        if (active && data?.length) setMovies(data)
+      })
+    return () => {
+      active = false
     }
-    fetchMovies()
   }, [])
 
   const genres = useMemo(() => {
-    const set = new Set<string>(['All'])
+    const set = new Set<string>()
     movies.forEach((m) => {
-      if (m.genre) {
-        const primary = m.genre.split('/')[0].trim()
-        if (primary) set.add(primary)
-      }
+      ;(m.genre || '')
+        .split('/')
+        .map((g) => g.trim())
+        .filter(Boolean)
+        .forEach((g) => set.add(g))
     })
-    return Array.from(set)
+    return ['All', ...Array.from(set).slice(0, 8)]
   }, [movies])
 
   const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
     return movies.filter((m) => {
       const matchesGenre =
-        selectedGenre === 'All' ||
-        (m.genre && m.genre.toLowerCase().includes(selectedGenre.toLowerCase()))
-      if (!matchesGenre) return false
-      if (!searchQuery.trim()) return true
-      const q = searchQuery.toLowerCase()
-      return (
+        selectedGenre === 'All' || (m.genre || '').toLowerCase().includes(selectedGenre.toLowerCase())
+      const matchesQuery =
+        !q ||
         m.title.toLowerCase().includes(q) ||
-        (m.director && m.director.toLowerCase().includes(q)) ||
-        (m.genre && m.genre.toLowerCase().includes(q)) ||
-        m.description.toLowerCase().includes(q)
-      )
+        (m.director || '').toLowerCase().includes(q) ||
+        (m.genre || '').toLowerCase().includes(q)
+      return matchesGenre && matchesQuery
     })
-  }, [movies, searchQuery, selectedGenre])
+  }, [movies, search, selectedGenre])
+
+  const vaultBg = filtered[0]?.backdrop_url || movies[0]?.backdrop_url || ''
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-[#f5f2eb]">
+    <div className="min-h-screen bg-[#060608] text-[#f4f2ec]">
       <SEOHead
-        title="Hidden Gems | HighZone Cinema Archive"
-        description="Overlooked masterpieces and cult classics handpicked by cinema enthusiasts."
+        title="Hidden Gems"
+        description="The Underground Vault: overlooked films, cult thrillers, and midnight classics brought into sharp focus."
       />
       <Header />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="border-b border-[#24242b] pb-10 mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <span className="hz-eyebrow">Off the Mainstream</span>
-            <h1 className="font-serif text-4xl sm:text-6xl font-bold text-[#f5f2eb] mt-2">
-              Hidden Gems
-            </h1>
-            <p className="mt-3 text-sm sm:text-base text-[#a3a099] leading-relaxed">
-              Films that escaped box-office hype yet reward patient viewers with extraordinary craft.
-            </p>
-          </div>
-
-          <div className="w-full lg:w-80 relative">
-            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6e6b65] w-4 h-4" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search hidden gems..."
-              aria-label="Search hidden gems"
-              data-testid="search-underrated"
-              className="hz-input pl-10"
+      <main className="relative pt-24 pb-24 overflow-hidden">
+        {/* Mysterious Blurred B&W Darkroom Fog */}
+        {vaultBg && (
+          <div className="pointer-events-none absolute top-0 inset-x-0 h-[500px] overflow-hidden opacity-30">
+            <ImageWithFallback
+              src={vaultBg}
+              alt=""
+              fill
+              sizes="100vw"
+              className="object-cover grayscale contrast-150 brightness-[0.3] blur-[16px] scale-110"
             />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#060608]/80 via-[#060608]/60 to-[#060608]" />
           </div>
-        </div>
+        )}
 
-        <div className="flex flex-wrap items-center gap-2 mb-10">
-          {genres.map((genre) => (
-            <button
-              key={genre}
-              type="button"
-              onClick={() => setSelectedGenre(genre)}
-              className={`px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] border transition-colors ${
-                selectedGenre === genre
-                  ? 'bg-[#d4a253] text-[#09090b] border-[#d4a253] font-semibold'
-                  : 'bg-[#111114] text-[#a3a099] border-[#24242b] hover:border-[#363640] hover:text-[#f5f2eb]'
-              }`}
-            >
-              {genre}
-            </button>
-          ))}
-          <span className="ml-auto font-mono text-xs text-[#6e6b65]">
-            {filtered.length} {filtered.length === 1 ? 'film' : 'films'}
-          </span>
-        </div>
+        <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="pt-6 pb-10 border-b border-white/10">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+              <span className="hz-eyebrow">UNDERGROUND VAULT / 35MM CONTACT SHEET</span>
+              <LiveTimecode prefix="VAULT" />
+            </div>
 
-        {loading && movies.length === 0 ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
-            {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="aspect-[2/3] bg-[#111114] border border-[#24242b] animate-pulse" />
-            ))}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div>
+                <KineticTitle
+                  as="h1"
+                  className="font-display text-4xl sm:text-6xl font-extrabold text-[#f4f2ec] tracking-tight"
+                >
+                  Hidden <span className="font-serif italic font-normal text-[#d6d3cb]">Gems</span>
+                </KineticTitle>
+                <p className="mt-3 text-sm sm:text-base text-[#989aa3] max-w-xl">
+                  Overlooked masterworks pulled from the darkroom archive. Glide across any negative
+                  frame to snap it from silver-gelatin blur into crisp Technicolor focus.
+                </p>
+              </div>
+
+              <div className="relative w-full lg:w-80">
+                <Search className="w-4 h-4 text-[#616470] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search hidden gems..."
+                  aria-label="Search hidden gems"
+                  className="hz-input pl-10"
+                />
+              </div>
+            </div>
           </div>
-        ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 sm:gap-8">
-            {filtered.map((movie, index) => (
-              <Link
-                key={movie.id}
-                href={`/underrated-movies/${movie.id}`}
-                data-testid={`underrated-card-${index}`}
-                className="group flex flex-col"
-              >
-                <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#111114] border border-[#24242b] group-hover:border-[#d4a253]/70 transition-colors">
-                  <ImageWithFallback
-                    src={movie.image_url}
-                    alt={movie.title}
-                    fill
-                    className="object-cover object-top group-hover:scale-[1.04] transition-transform duration-500"
-                  />
-                  {movie.rating && (
-                    <div className="absolute top-3 right-3 px-2 py-0.5 bg-[#09090b]/85 border border-[#d4a253]/40 font-mono text-[10px] text-[#d4a253] inline-flex items-center gap-1">
-                      <FiStar className="w-2.5 h-2.5 fill-current" />
-                      <span>{Number(movie.rating).toFixed(1)}</span>
-                    </div>
+
+          {/* Genre Filter Strip */}
+          <div className="py-6 flex items-center gap-2 overflow-x-auto scrollbar-none">
+            {genres.map((genre) => {
+              const active = selectedGenre === genre
+              return (
+                <button
+                  key={genre}
+                  type="button"
+                  onClick={() => setSelectedGenre(genre)}
+                  className={`relative px-3.5 py-2 font-mono text-[11px] uppercase tracking-[0.14em] border transition-colors shrink-0 ${
+                    active
+                      ? 'border-[#e6323a] text-white'
+                      : 'border-[#22242d] bg-[#0d0e12] text-[#989aa3] hover:text-[#f4f2ec]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="vaultGenrePill"
+                      className="absolute inset-0 bg-[#e6323a]"
+                      transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                    />
                   )}
-                </div>
+                  <span className="relative z-10">{genre}</span>
+                </button>
+              )
+            })}
+            <span className="ml-auto font-mono text-[11px] text-[#616470] shrink-0 pl-4">
+              {filtered.length} REELS
+            </span>
+          </div>
 
-                <div className="mt-3.5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#d4a253]">
-                    {movie.genre || 'Hidden Gem'} · {movie.release_year || '2022'}
-                  </p>
-                  <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#f5f2eb] group-hover:text-[#d4a253] transition-colors mt-1 leading-snug line-clamp-1">
-                    {movie.title}
-                  </h2>
-                  <p className="text-xs text-[#a3a099] mt-1.5 line-clamp-2 leading-relaxed">
-                    {movie.why_underrated || movie.description}
-                  </p>
-                  <p className="mt-2 font-mono text-[11px] text-[#6e6b65]">
-                    Dir. {movie.director || movie.user_name}
-                  </p>
-                </div>
+          {/* 35mm Contact Sheet Focus-Pull Grid */}
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {filtered.map((movie, idx) => (
+              <Link key={movie.id} href={`/underrated-movies/${movie.id}`} className="block">
+                <TiltCinemaCard maxTilt={5}>
+                  <div className="bg-[#0d0e12] border border-[#22242d] group-hover:border-[#f4f2ec]/50 transition-colors p-2.5 h-full flex flex-col">
+                    <div className="relative aspect-[2/3] w-full overflow-hidden bg-black">
+                      <ImageWithFallback
+                        src={movie.image_url}
+                        alt={movie.title}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                        className="object-cover hz-blur-pull group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#060608]/85 via-transparent to-transparent" />
+                      <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-[#060608]/85 border border-white/15 font-mono text-[9px] uppercase tracking-[0.16em] text-[#f4f2ec]">
+                        NEG {String(idx + 1).padStart(2, '0')}A
+                      </span>
+                      <span className="absolute top-2.5 right-2.5 px-2 py-0.5 bg-[#060608]/85 border border-white/15 inline-flex items-center gap-1 font-mono text-[10px] text-[#f4f2ec]">
+                        <Star className="w-3 h-3 fill-[#e6323a] text-[#e6323a]" />
+                        {Number(movie.rating || 8.5).toFixed(1)}
+                      </span>
+                      <span className="absolute bottom-3 left-3 opacity-0 group-hover:opacity-100 transition-opacity px-2 py-0.5 bg-[#e6323a] font-mono text-[9px] uppercase tracking-[0.16em] text-white">
+                        FOCUS LOCKED
+                      </span>
+                    </div>
+
+                    <div className="pt-3.5 pb-1 px-1 flex-1 flex flex-col">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#616470] truncate">
+                        {movie.genre || 'Independent'} / {movie.release_year || 2024}
+                      </p>
+                      <h2 className="mt-1 font-display text-lg font-bold text-[#f4f2ec] group-hover:text-[#e6323a] transition-colors truncate">
+                        {movie.title}
+                      </h2>
+                      <p className="mt-1.5 text-xs text-[#989aa3] line-clamp-2 leading-relaxed">
+                        {movie.description}
+                      </p>
+                    </div>
+                  </div>
+                </TiltCinemaCard>
               </Link>
             ))}
           </div>
-        )}
+        </div>
       </main>
 
       <Footer />

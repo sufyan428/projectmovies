@@ -1,28 +1,23 @@
-# HighZone Automated Verification & Test Results
+# HighZone Verification & Test Results
 
-Every public route, image asset, modal, filter, search box, vote counter, comment form, submission endpoint, and auth flow in HighZone is verified end to end against a live production build (`next build` + `next start`) in real Chromium via Playwright.
+## Automated Checks Summary
 
----
+| Check | Command | Status | Notes |
+| --- | --- | --- | --- |
+| TypeScript Strict Check | `npm run typecheck` | PASS | 0 type errors across all 30 routes and cinema components |
+| Production Build | `npm run build` | PASS | 30/30 static routes + `/api/submit` compiled cleanly |
+| Full-Site Playwright E2E | `npx playwright test --reporter=list` | PASS | 13 routes, 100% `<img>` decoded (`naturalWidth > 0`), 0 console errors, 0 page errors |
+| Visual QA Inspection | 6-page 1440x900 headless Chrome audit | PASS | Inspected Home Hero, Silver-Halide Print Band, Top Films, Debates, Critic Ticket Reviews, and Journal |
 
-## Verification Scorecard
+## Interactive Flows Verified End-to-End
 
-| Check | Command | Result | Coverage |
-|---|---|---|---|
-| TypeScript | `npm run typecheck` | PASS | 0 type errors across all pages and components |
-| Production Build | `npm run build` | PASS | All routes compiled and optimized cleanly |
-| Full-Site E2E | `npm run test:e2e` | PASS | 13 routes, 100% image `naturalWidth > 0`, 0 uncaught errors, all buttons/forms verified |
-
----
-
-## Verified Routes & Interactive Behaviors (`tests/e2e/highzone.spec.ts`)
-
-1. **Homepage (`/`):** Zero AI clutter present; all hero backdrops, 2:3 posters, debate stills, edit thumbnails, journal banners, and portraits load (`naturalWidth > 0`); Hero Next/Prev/Dot controls switch slides cleanly; Watch Trailer modal opens and closes; live Newsletter signup persists to Supabase `newsletter_subscribers` and renders confirmation.
-2. **Top Films (`/top-movies`) & Film Dossier (`/top-movies/[id]`):** All 12 theatrical posters load; live Search (`Oppenheimer`) and Genre filters (`Sci-Fi` / `All`) update the grid; clicking any film opens its dossier; Watch Official Trailer modal opens and closes cleanly.
-3. **Hidden Gems (`/underrated-movies`) & Detail (`/underrated-movies/[id]`):** All 10 posters load; live Search (`Arrival`) filters cleanly; clicking through renders the full dossier with zero broken images.
-4. **Video Edits (`/edits`):** All 6 widescreen stills load; Search filters cleanly; clicking an edit opens the Screening Room modal with YouTube iframe and closes cleanly.
-5. **Debate Arena (`/debates`):** Debate Switcher toggles between live database matchups; casting a vote increments the live tally via Supabase `vote_debate` RPC and locks the user button to `Voted`; posting an argument persists to `debate_comments` and renders immediately.
-6. **Reviews (`/reviews`):** All review posters load; Verdict filters (`Recommended`, `Mixed / Flawed`, `All Reviews`) filter cleanly.
-7. **Auteur Journeys (`/journeys`) & Timeline (`/journeys/[id]`):** All 6 portraits load (`director`, `actor`, `actress`); Category filters switch cleanly; clicking a profile opens its chronological milestone timeline.
-8. **The Journal (`/blog`) & Essay (`/blog/[id]`):** All 4 widescreen images load; clicking an essay opens the full long-form reader.
-9. **Submit Form (`/submit` -> `/api/submit`):** Switching categories and submitting a review persists to Supabase and displays `Published to HighZone`.
-10. **Auth (`/auth`):** Toggling between Sign In and Create Account updates heading and form inputs cleanly.
+1. **Homepage (`/`):** 35mm countdown welcome curtain completion, Hero reel switcher (`Next`, `Prev`, direct `03`), per-film trailer modal open/close, 35mm filmstrip marquee images, Silver-Halide Print Edition images, and live Supabase newsletter signup.
+2. **Top Films (`/top-movies` & `/top-movies/[id]`):** Dual view switcher (`Gallery` <-> `Index`), live search (`Oppenheimer`), film dossier navigation, and official trailer screening modal.
+3. **Hidden Gems (`/underrated-movies` & `/underrated-movies/[id]`):** Live search (`Arrival`), contact-sheet dossier navigation, and image decoding.
+4. **Cutting Room (`/edits` & `/edits/[id]`):** Master monitor `Screen Now` modal, YouTube iframe rendering, and edit detail page.
+5. **Versus Arena (`/debates`):** Matchup tab switching, persistent vote casting via Supabase `vote_debate` RPC, and live comment posting to `debate_comments`.
+6. **Critic Reviews (`/reviews`):** Verdict pill filtering (`All Verdicts`, `Recommended`, `Flawed`) and perforated ticket rendering.
+7. **Auteur Journeys (`/journeys` & `/journeys/[id]`):** Category tabs (`Directors`, `Actors`, `Actresses`) and career milestone timeline detail.
+8. **Cinema Journal (`/blog` & `/blog/[id]`):** Broadsheet cover essay navigation and print reader verification.
+9. **Projectionist Submit Desk (`/submit`):** Live real-time cinema ticket preview syncing with typed input and verified `POST /api/submit` database persistence.
+10. **VIP Screening Pass (`/auth`):** Sign In / Sign Up animated mode toggle and form fields.

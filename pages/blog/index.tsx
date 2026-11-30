@@ -1,97 +1,124 @@
-import { useState, useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { supabase, Blog, getFallbackBlogs } from '../../lib/supabase'
+import { ArrowUpRight } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
-import SEOHead from '../../components/ui/SEOHead'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
-import { FiArrowRight } from 'react-icons/fi'
+import SEOHead from '../../components/ui/SEOHead'
+import KineticTitle from '../../components/cinema/KineticTitle'
+import { supabase, type Blog } from '../../lib/supabase'
+import { SEED_BLOGS } from '../../lib/seedData'
 
-export default function BlogPage() {
-  const [blogs, setBlogs] = useState<Blog[]>(getFallbackBlogs())
+export default function BlogIndexPage() {
+  const [posts, setPosts] = useState<Blog[]>(SEED_BLOGS)
 
   useEffect(() => {
-    const fetchBlogs = async () => {
-      try {
-        const { data, error } = await supabase
-          .from('blogs')
-          .select('*')
-          .eq('is_published', true)
-          .order('created_at', { ascending: false })
-        if (!error && data && data.length > 0) {
-          setBlogs(data)
-        }
-      } catch {
-        // Fallback already set
-      }
+    let active = true
+    supabase
+      .from('blogs')
+      .select('*')
+      .eq('is_published', true)
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (active && data?.length) setPosts(data)
+      })
+    return () => {
+      active = false
     }
-    fetchBlogs()
   }, [])
 
+  const lead = posts[0]
+  const rest = posts.slice(1)
+
   return (
-    <div className="min-h-screen bg-[#09090b] text-[#f5f2eb]">
+    <div className="min-h-screen bg-[#f2efe9] text-[#0a0a0d]">
       <SEOHead
-        title="The HighZone Journal | Cinema Essays"
-        description="Long-form essays on 70mm cinematography, sound design, noir lighting, and international auteurs."
+        title="Cinema Journal"
+        description="The Silver-Halide Print Edition: long-form essays on cinematography, sound architecture, and film editing."
       />
       <Header />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <div className="border-b border-[#24242b] pb-10 mb-12 max-w-2xl">
-          <span className="hz-eyebrow">The HighZone Journal</span>
-          <h1 className="font-serif text-4xl sm:text-6xl font-bold text-[#f5f2eb] mt-2">
-            Cinema Essays
-          </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#a3a099] leading-relaxed">
-            In-depth writing on lighting, editing rhythm, architecture, and filmmaking craft.
-          </p>
+      {/* Dark Masthead Strip transitioning into Silver-Halide Print Broadsheet */}
+      <div className="bg-[#060608] text-[#f4f2ec] pt-24 pb-12 border-b border-[#22242d]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.22em] text-[#989aa3] mb-5">
+            <span className="text-[#e6323a]">SILVER-HALIDE PRINT EDITION / ISSUE NO. 14</span>
+            <span>LONG-FORM CRITICISM &amp; CRAFT</span>
+          </div>
+          <KineticTitle
+            as="h1"
+            className="font-display text-4xl sm:text-6xl font-extrabold text-[#f4f2ec] tracking-tight"
+          >
+            Cinema <span className="font-serif italic font-normal text-[#d6d3cb]">Journal</span>
+          </KineticTitle>
         </div>
+      </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {blogs.map((blog, idx) => (
+      {/* High-Contrast Archival Paper Broadsheet Body */}
+      <main className="py-16 sm:py-20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          {lead && (
             <Link
-              key={blog.id}
-              href={`/blog/${blog.id}`}
-              data-testid={`blog-card-${idx}`}
-              className="group hz-card overflow-hidden flex flex-col justify-between"
+              href={`/blog/${lead.id}`}
+              className="group grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 pb-14 border-b border-[#0a0a0d]/20 items-center"
             >
-              <div>
-                <div className="relative aspect-video w-full overflow-hidden bg-black">
-                  <ImageWithFallback
-                    src={blog.image_url}
-                    alt={blog.title}
-                    fill
-                    className="object-cover group-hover:scale-[1.03] transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-6 sm:p-8">
-                  <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.14em] text-[#d4a253]">
-                    <span>{blog.read_time || '5 min read'}</span>
-                    {blog.published_date && (
-                      <>
-                        <span className="text-[#6e6b65]">·</span>
-                        <span className="text-[#a3a099]">{blog.published_date}</span>
-                      </>
-                    )}
-                  </div>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#f5f2eb] group-hover:text-[#d4a253] transition-colors mt-2 leading-snug">
-                    {blog.title}
-                  </h2>
-                  <p className="mt-3 text-sm text-[#a3a099] leading-relaxed line-clamp-3">
-                    {blog.description}
-                  </p>
-                </div>
-              </div>
-
-              <div className="px-6 sm:px-8 pb-6 pt-4 border-t border-[#24242b] flex items-center justify-between font-mono text-[11px]">
-                <span className="text-[#6e6b65]">{blog.author_name || 'HighZone Editorial'}</span>
-                <span className="text-[#d4a253] inline-flex items-center gap-1.5 group-hover:translate-x-0.5 transition-transform">
-                  <span>Read Essay</span>
-                  <FiArrowRight className="w-3.5 h-3.5" />
+              <div className="lg:col-span-7 relative aspect-[16/10] w-full overflow-hidden bg-[#0a0a0d] border border-[#0a0a0d]/15">
+                <ImageWithFallback
+                  src={lead.image_url}
+                  alt={lead.title}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <span className="absolute top-4 left-4 px-2.5 py-1 bg-[#e6323a] font-mono text-[10px] uppercase tracking-[0.18em] text-white">
+                  COVER ESSAY
                 </span>
               </div>
+
+              <div className="lg:col-span-5">
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#e6323a]">
+                  FEATURE ESSAY / {lead.read_time || '6 min read'}
+                </span>
+                <h2 className="mt-3 font-display text-2xl sm:text-3xl lg:text-[2.35rem] font-bold text-[#0a0a0d] group-hover:text-[#e6323a] transition-colors leading-[1.12]">
+                  {lead.title}
+                </h2>
+                <p className="mt-5 text-base text-[#3c3e46] leading-relaxed">{lead.description}</p>
+                <div className="mt-7 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-[#0a0a0d] border-b border-[#0a0a0d] pb-1 group-hover:text-[#e6323a] group-hover:border-[#e6323a] transition-colors">
+                  <span>Read Full Essay</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </div>
+              </div>
             </Link>
-          ))}
+          )}
+
+          {/* Secondary Print Columns */}
+          <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            {rest.map((post, idx) => (
+              <Link key={post.id} href={`/blog/${post.id}`} className="group block">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0a0a0d] border border-[#0a0a0d]/15">
+                  <ImageWithFallback
+                    src={post.image_url}
+                    alt={post.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover hz-silver-pull group-hover:scale-105"
+                  />
+                </div>
+                <div className="mt-5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#e6323a]">
+                    ESSAY 0{idx + 2} / {post.author_name || 'Editorial'} / {post.read_time || '5 min'}
+                  </span>
+                  <h3 className="mt-2 font-display text-2xl font-bold text-[#0a0a0d] group-hover:text-[#e6323a] transition-colors leading-snug">
+                    {post.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm text-[#4a4c54] line-clamp-3 leading-relaxed">
+                    {post.description}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </main>
 

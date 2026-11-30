@@ -1,129 +1,144 @@
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/router'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { supabase, Journey, getFallbackJourneys } from '../../lib/supabase'
+import { useRouter } from 'next/router'
+import { motion } from 'framer-motion'
+import { ArrowLeft } from 'lucide-react'
 import Header from '../../components/Header'
 import Footer from '../../components/Footer'
-import SEOHead from '../../components/ui/SEOHead'
 import ImageWithFallback from '../../components/ui/ImageWithFallback'
-import { FiArrowLeft } from 'react-icons/fi'
+import SEOHead from '../../components/ui/SEOHead'
+import TiltCinemaCard from '../../components/cinema/TiltCinemaCard'
+import LiveTimecode from '../../components/cinema/LiveTimecode'
+import { supabase, type Journey } from '../../lib/supabase'
+import { SEED_JOURNEYS } from '../../lib/seedData'
 
 export default function JourneyDetailPage() {
   const router = useRouter()
-  const id = router.query.id as string
+  const { id } = router.query
   const [journey, setJourney] = useState<Journey | null>(null)
-  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    if (!id) return
-    const load = async () => {
-      try {
-        setLoading(true)
-        const { data, error } = await supabase
-          .from('journeys')
-          .select('*')
-          .eq('id', id)
-          .single()
-        if (error || !data) {
-          setJourney(
-            getFallbackJourneys().find((j) => j.id === id) || getFallbackJourneys()[0]
-          )
-        } else {
-          setJourney(data)
-        }
-      } catch {
-        setJourney(
-          getFallbackJourneys().find((j) => j.id === id) || getFallbackJourneys()[0]
-        )
-      } finally {
-        setLoading(false)
-      }
+    if (!id || typeof id !== 'string') return
+    let active = true
+    supabase
+      .from('journeys')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (!active) return
+        setJourney(data || SEED_JOURNEYS.find((j) => j.id === id) || SEED_JOURNEYS[0])
+      })
+    return () => {
+      active = false
     }
-    load()
   }, [id])
 
-  if (loading || !journey) {
+  if (!journey) {
     return (
-      <div className="min-h-screen bg-[#09090b] text-[#f5f2eb]">
+      <div className="min-h-screen bg-[#060608] text-[#f4f2ec]">
         <Header />
-        <div className="max-w-5xl mx-auto px-4 py-20">
-          <div className="h-72 bg-[#111114] border border-[#24242b] animate-pulse" />
-        </div>
+        <main className="pt-28 pb-24 max-w-5xl mx-auto px-4">
+          <div className="h-96 bg-[#0d0e12] border border-[#22242d] animate-pulse" />
+        </main>
         <Footer />
       </div>
     )
   }
 
-  const timeline = Array.isArray(journey.timeline_data) ? journey.timeline_data : []
+  const milestones = Array.isArray(journey.timeline_data) ? journey.timeline_data : []
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-[#f5f2eb]">
-      <SEOHead
-        title={`${journey.person_name} | HighZone Auteur Journey`}
-        description={journey.description || journey.title}
-        image={journey.image_url}
-      />
+    <div className="min-h-screen bg-[#060608] text-[#f4f2ec]">
+      <SEOHead title={journey.person_name} description={journey.description || journey.title} />
       <Header />
 
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
-        <Link
-          href="/journeys"
-          className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-[#d4a253] hover:text-[#e4b86b] mb-8"
-        >
-          <FiArrowLeft className="w-4 h-4" />
-          <span>Back to All Journeys</span>
-        </Link>
+      <main className="pt-24 pb-24">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
+            <Link
+              href="/journeys"
+              className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.16em] text-[#989aa3] hover:text-[#f4f2ec]"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Auteur Journeys</span>
+            </Link>
+            <LiveTimecode prefix="BIOGRAPHY" />
+          </div>
 
-        <div className="hz-card p-6 sm:p-10 grid grid-cols-1 sm:grid-cols-12 gap-8 items-center mb-12">
-          <div className="sm:col-span-4">
-            <div className="relative aspect-[4/5] w-full max-w-[260px] mx-auto overflow-hidden bg-[#17171c] border border-[#24242b]">
-              <ImageWithFallback
-                src={journey.image_url}
-                alt={journey.person_name}
-                fill
-                className="object-cover object-top"
-              />
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 items-start pb-14 border-b border-[#22242d]">
+            <div className="md:col-span-5">
+              <TiltCinemaCard maxTilt={5}>
+                <div className="bg-[#0d0e12] border border-white/15 p-2.5">
+                  <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
+                    <ImageWithFallback
+                      src={journey.image_url}
+                      alt={journey.person_name}
+                      fill
+                      priority
+                      sizes="(max-width: 768px) 100vw, 40vw"
+                      className="object-cover object-top"
+                    />
+                  </div>
+                </div>
+              </TiltCinemaCard>
+            </div>
+
+            <div className="md:col-span-7">
+              <span className="hz-eyebrow block mb-3 uppercase">
+                ARCHIVE DOSSIER / {journey.category}
+              </span>
+              <h1 className="font-display text-4xl sm:text-5xl font-extrabold text-[#f4f2ec] leading-tight">
+                {journey.person_name}
+              </h1>
+              <p className="mt-6 text-base sm:text-lg text-[#d6d3cb] leading-relaxed">
+                {journey.description}
+              </p>
+
+              <div className="mt-8 pt-6 border-t border-[#22242d] grid grid-cols-2 gap-4 font-mono text-[10px] uppercase tracking-[0.18em]">
+                <div>
+                  <span className="text-[#616470] block">DISCIPLINE</span>
+                  <span className="text-[#f4f2ec] mt-1 block">{journey.category}</span>
+                </div>
+                <div>
+                  <span className="text-[#616470] block">RECORDED CHAPTERS</span>
+                  <span className="text-[#f4f2ec] mt-1 block">{milestones.length} MILESTONES</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <div className="sm:col-span-8">
-            <span className="hz-eyebrow">{journey.category} Retrospective</span>
-            <h1
-              data-testid="journey-detail-name"
-              className="font-serif text-4xl sm:text-6xl font-bold text-[#f5f2eb] mt-2"
-            >
-              {journey.person_name}
-            </h1>
-            <p className="font-serif italic text-xl text-[#d4a253] mt-2">{journey.title}</p>
-            {journey.description && (
-              <p className="mt-4 text-sm sm:text-base text-[#a3a099] leading-relaxed">
-                {journey.description}
-              </p>
-            )}
-          </div>
-        </div>
+          {/* Animated 35mm Vertical Film-Reel Timeline */}
+          <section className="pt-14">
+            <span className="hz-eyebrow block mb-2">CHRONOLOGICAL REEL</span>
+            <h2 className="font-display text-3xl font-extrabold text-[#f4f2ec] mb-10">
+              Career Milestones
+            </h2>
 
-        {/* Chronological Career Timeline */}
-        <div className="space-y-6">
-          <span className="hz-eyebrow block">Career Milestones</span>
-          <div className="border-l border-[#24242b] pl-6 sm:pl-8 space-y-8">
-            {timeline.map((item, idx) => (
-              <div key={`${item.year}-${idx}`} className="relative">
-                <span className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-3 h-3 bg-[#d4a253] border-2 border-[#09090b]" />
-                <div className="hz-card p-6">
-                  <span className="font-mono text-xs text-[#d4a253] font-semibold">
-                    {item.year}
+            <div className="relative pl-8 sm:pl-12 border-l-2 border-[#22242d] space-y-8">
+              {milestones.map((m, idx) => (
+                <motion.article
+                  key={`${m.year}-${idx}`}
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.45, delay: idx * 0.06 }}
+                  className="relative bg-[#0d0e12] border border-[#22242d] hover:border-[#f4f2ec]/40 transition-colors p-6"
+                >
+                  <span className="absolute -left-[41px] sm:-left-[57px] top-7 w-4 h-4 rounded-full bg-[#060608] border-2 border-[#e6323a]" />
+                  <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#e6323a]">
+                    REEL {String(idx + 1).padStart(2, '0')} / {m.year}
                   </span>
-                  <h2 className="font-serif text-2xl font-bold text-[#f5f2eb] mt-1">
-                    {item.title}
-                  </h2>
-                  <p className="mt-2 text-sm text-[#a3a099] leading-relaxed">
-                    {item.description}
+                  <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-bold text-[#f4f2ec]">
+                    {m.title}
+                  </h3>
+                  <p className="mt-2.5 text-sm sm:text-base text-[#989aa3] leading-relaxed">
+                    {m.description}
                   </p>
-                </div>
-              </div>
-            ))}
-          </div>
+                </motion.article>
+              ))}
+            </div>
+          </section>
         </div>
       </main>
 
